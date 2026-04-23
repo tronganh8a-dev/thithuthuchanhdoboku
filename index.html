@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>特定技能1号 – 建設分野 トレーニング</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy2: #112240;
+    --blue: #1a4fa0;
+    --blue-light: #2563eb;
+    --accent: #f59e0b;
+    --accent2: #fbbf24;
+    --green: #10b981;
+    --red: #ef4444;
+    --white: #ffffff;
+    --gray50: #f8fafc;
+    --gray100: #f1f5f9;
+    --gray200: #e2e8f0;
+    --gray400: #94a3b8;
+    --gray600: #475569;
+    --text: #1e293b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', 'Noto Sans JP', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* BG pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(26,79,160,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 80% 80%, rgba(245,158,11,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== SCREEN SYSTEM ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== HOME SCREEN ===== */
+  #home-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .home-badge {
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.4);
+    color: var(--accent2);
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .home-title {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    color: var(--white);
+    text-align: center;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .home-subtitle {
+    font-size: clamp(14px, 2.5vw, 18px);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .exam-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 920px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+
+  .exam-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .exam-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue-light), var(--accent));
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .exam-card:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.2);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .exam-card:hover::before { opacity: 1; }
+
+  .exam-num {
+    font-size: 42px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.08);
+    font-family: 'Noto Sans JP', sans-serif;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .exam-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .exam-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .exam-tag {
+    font-size: 12px;
+    color: var(--gray400);
+    background: rgba(255,255,255,0.06);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .exam-tag.accent { color: var(--accent2); background: rgba(245,158,11,0.1); }
+
+  .home-info {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+  }
+
+  .info-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .quiz-header {
+    background: rgba(10,22,40,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+  }
+
+  .btn-back {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn-back:hover { background: rgba(255,255,255,0.14); color: white; }
+
+  .exam-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .header-spacer { flex: 1; }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 7px 14px;
+    border-radius: 8px;
+  }
+
+  .timer-icon { font-size: 16px; }
+
+  #timer-display {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent2);
+    font-variant-numeric: tabular-nums;
+    min-width: 50px;
+    font-family: 'Noto Sans JP', monospace;
+  }
+
+  #timer-display.urgent { color: var(--red); animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .score-counter {
+    font-size: 13px;
+    color: var(--gray400);
+    white-space: nowrap;
+  }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.06);
+    height: 4px;
+    position: relative;
+  }
+
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-light), var(--accent));
+    transition: width 0.4s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .progress-text {
+    position: absolute;
+    right: 12px;
+    top: 6px;
+    font-size: 11px;
+    color: var(--gray400);
+  }
+
+  /* Quiz body */
+  .quiz-body {
+    flex: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+    width: 100%;
+  }
+
+  .question-card {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+
+  .question-header {
+    background: var(--navy2);
+    padding: 20px 28px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .question-num-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--blue);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .question-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: clamp(15px, 2.5vw, 18px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+
+  .question-furigana {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: clamp(12px, 1.8vw, 14px);
+    color: rgba(255,255,255,0.5);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .question-image {
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    padding: 16px 28px;
+    background: var(--navy);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .question-image.hidden { display: none; }
+
+  .choices-section {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .choice-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid var(--gray200);
+    border-radius: 12px;
+    background: var(--gray50);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--blue-light);
+    background: rgba(37,99,235,0.04);
+    transform: translateX(3px);
+  }
+
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-btn.correct {
+    border-color: var(--green);
+    background: rgba(16,185,129,0.07);
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--red);
+    background: rgba(239,68,68,0.07);
+  }
+
+  .choice-btn.dim {
+    opacity: 0.45;
+  }
+
+  .choice-letter {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--gray200);
+    color: var(--gray600);
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .choice-btn.correct .choice-letter {
+    background: var(--green);
+    color: white;
+  }
+
+  .choice-btn.wrong .choice-letter {
+    background: var(--red);
+    color: white;
+  }
+
+  .choice-content { flex: 1; }
+
+  .choice-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: clamp(14px, 2vw, 16px);
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 3px;
+  }
+
+  .choice-furigana {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    color: var(--gray400);
+    font-style: italic;
+  }
+
+  .choice-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+    align-self: center;
+  }
+
+  .choice-btn.correct .choice-icon,
+  .choice-btn.wrong .choice-icon {
+    opacity: 1;
+  }
+
+  /* Explanation box */
+  .explanation-box {
+    margin: 0 28px 24px;
+    border-radius: 14px;
+    overflow: hidden;
+    display: none;
+    animation: slideDown 0.3s ease;
+  }
+
+  .explanation-box.show { display: block; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .exp-header {
+    padding: 12px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .exp-header.correct-h { background: var(--green); color: white; }
+  .exp-header.wrong-h { background: var(--red); color: white; }
+
+  .exp-body {
+    background: var(--gray50);
+    border: 1px solid var(--gray200);
+    border-top: none;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .exp-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .exp-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gray400);
+  }
+
+  .exp-value {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .exp-answer { color: var(--green); font-weight: 700; }
+  .exp-tip { color: var(--blue); }
+
+  /* Next button */
+  .btn-next-wrap {
+    padding: 0 28px 28px;
+    display: none;
+  }
+
+  .btn-next-wrap.show { display: block; }
+
+  .btn-next {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.4);
+  }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .result-card {
+    background: var(--white);
+    border-radius: 24px;
+    overflow: hidden;
+    max-width: 700px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .result-header {
+    padding: 36px 32px;
+    text-align: center;
+  }
+
+  .result-header.pass { background: linear-gradient(135deg, #064e3b, #065f46); }
+  .result-header.fail { background: linear-gradient(135deg, #7f1d1d, #991b1b); }
+
+  .result-emoji { font-size: 56px; margin-bottom: 12px; }
+
+  .result-verdict {
+    font-size: 26px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .result-score-big {
+    font-size: 52px;
+    font-weight: 700;
+    color: white;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .result-score-label {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--gray200);
+  }
+
+  .stat-item {
+    padding: 20px;
+    background: var(--white);
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-num.green { color: var(--green); }
+  .stat-num.red { color: var(--red); }
+  .stat-num.blue { color: var(--blue); }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--gray400);
+    margin-top: 4px;
+  }
+
+  .result-actions {
+    padding: 24px 28px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    flex: 1;
+    min-width: 140px;
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    text-align: center;
+    border: none;
+  }
+
+  .btn-action.primary {
+    background: var(--blue);
+    color: white;
+  }
+
+  .btn-action.primary:hover {
+    background: var(--blue-light);
+    transform: translateY(-2px);
+  }
+
+  .btn-action.secondary {
+    background: var(--gray100);
+    color: var(--text);
+    border: 1px solid var(--gray200);
+  }
+
+  .btn-action.secondary:hover {
+    background: var(--gray200);
+  }
+
+  /* Wrong answers review */
+  .review-section {
+    padding: 0 28px 28px;
+  }
+
+  .review-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .review-item {
+    border: 1px solid var(--gray200);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .review-item-header {
+    padding: 12px 16px;
+    background: rgba(239,68,68,0.05);
+    border-bottom: 1px solid var(--gray200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .review-item-q {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.4;
+  }
+
+  .review-chevron {
+    color: var(--gray400);
+    font-size: 12px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    margin-left: 10px;
+  }
+
+  .review-item-body {
+    padding: 14px 16px;
+    display: none;
+    background: var(--gray50);
+  }
+
+  .review-item-body.open { display: block; }
+  .review-item-header.open .review-chevron { transform: rotate(180deg); }
+
+  .review-answer-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+  }
+
+  .ra-label {
+    font-weight: 600;
+    min-width: 90px;
+    color: var(--gray600);
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+
+  .ra-val { color: var(--text); line-height: 1.5; }
+  .ra-val.green { color: var(--green); font-weight: 600; }
+  .ra-val.red { color: var(--red); font-weight: 600; }
+
+  /* Timeout overlay */
+  .timeout-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+  }
+
+  .timeout-overlay.show { display: flex; }
+
+  .timeout-box {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    max-width: 360px;
+    width: 90%;
+  }
+
+  .timeout-icon { font-size: 56px; margin-bottom: 16px; }
+  .timeout-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .timeout-sub { color: var(--gray600); font-size: 14px; margin-bottom: 24px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .quiz-header { padding: 10px 14px; gap: 10px; }
+    .quiz-body { padding: 20px 12px 50px; }
+    .question-header { padding: 16px 18px 12px; }
+    .choices-section { padding: 16px 18px; }
+    .explanation-box { margin: 0 18px 18px; }
+    .btn-next-wrap { padding: 0 18px 18px; }
+    .result-stats { grid-template-columns: repeat(3,1fr); }
+    .result-actions { padding: 16px 18px; }
+    .review-section { padding: 0 18px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div id="home-screen" class="screen active">
+  <div class="home-badge">🏗️ Tokutei Gino 1 – Xây Dựng</div>
+  <h1 class="home-title">特定技能１号<br>建設分野 練習問題</h1>
+  <p class="home-subtitle">Luyện thi trắc nghiệm chuyên nghiệp · Bộ đề thực hành</p>
+
+  <div class="exam-grid" id="exam-grid"></div>
+
+  <div class="home-info">
+    <div class="info-item"><span class="info-dot"></span>20 câu / đề</div>
+    <div class="info-item"><span class="info-dot"></span>Thời gian: 40 phút</div>
+    <div class="info-item"><span class="info-dot"></span>Đỗ khi ≥ 65% (13/20 câu)</div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen" class="screen">
+  <div class="quiz-header">
+    <button class="btn-back" onclick="goHome()">← Về trang chủ</button>
+    <span class="exam-label" id="header-exam-label"></span>
+    <div class="header-spacer"></div>
+    <div class="timer-box">
+      <span class="timer-icon">⏱</span>
+      <span id="timer-display">40:00</span>
+    </div>
+    <span class="score-counter" id="score-counter">0 / 0</span>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="quiz-body">
+    <div class="question-card" id="question-card">
+      <div class="question-header">
+        <div class="question-num-badge" id="q-num-badge">第1問</div>
+        <div class="question-jp" id="q-jp"></div>
+        <div class="question-furigana" id="q-furigana"></div>
+      </div>
+      <img id="q-image" class="question-image hidden" src="" alt="Hình minh họa">
+      <div class="choices-section" id="choices-section"></div>
+      <div class="explanation-box" id="explanation-box"></div>
+      <div class="btn-next-wrap" id="btn-next-wrap">
+        <button class="btn-next" onclick="nextQuestion()">
+          <span id="btn-next-text">Câu tiếp theo</span> →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" class="screen"></div>
+
+<!-- TIMEOUT OVERLAY -->
+<div class="timeout-overlay" id="timeout-overlay">
+  <div class="timeout-box">
+    <div class="timeout-icon">⏰</div>
+    <div class="timeout-title">Hết giờ rồi!</div>
+    <div class="timeout-sub">Bạn đã làm được <strong id="timeout-done">0</strong> câu trong 40 phút.</div>
+    <button class="btn-action primary" style="width:100%" onclick="finishExam()">Xem kết quả</button>
+  </div>
+</div>
+
+<script>
+// =============================================
+// DATA – 4 ĐỀ × 20 CÂU
+// =============================================
+const exams = [
+{
+  title: "Đề 1",
+  titleJP: "第１回",
+  topic: "Máy móc xây dựng & Thi công ống",
+  questions: [
+    {
+      num: "第1問",
+      jp: "アームの先端にバケットが取り付けられ、上向きの掘削に適している機械はどれか。",
+      furigana: "（アームのせんたんにバケットがとりつけられ、うわむきのくっさくにてきしているきかいはどれか。）",
+      choices: [
+        { jp: "ブルドーザ", furigana: "（ぶるどーざ）" },
+        { jp: "パワーショベル", furigana: "（ぱわーしょべる）" },
+        { jp: "トラックミキサ", furigana: "（とらっくみきさ）" },
+        { jp: "クローラダンプ", furigana: "（くろーらだんぷ）" }
+      ],
+      answer: 1,
+      translation: "Máy móc nào có gắn gàu ở đầu tay cần, phù hợp để đào ở vị trí cao (hướng lên)?",
+      explanation: "パワーショベル (máy đào hướng lên) có gàu gắn ở đầu cần, phù hợp để đào đất theo hướng lên – thường dùng ở mặt đất bằng phẳng hoặc đào rãnh nông.",
+      tip: "🧠 Mẹo: パワー（lực mạnh）+ ショベル（xẻng）= Máy xúc dùng lực. Gàu hướng VÀO thân → đào hướng lên."
+    },
+    {
+      num: "第2問",
+      jp: "ブーム、アーム、バケットの動作と上部旋回体の旋回で掘削・積込作業を行う機械はどれか。",
+      furigana: "（ぶーむ、あーむ、ばけっとのどうさとじょうぶせんかいからだのせんかいでくっさく・つみこみさぎょうをおこなうきかいはどれか。）",
+      choices: [
+        { jp: "油圧ショベル", furigana: "（ゆあつしょべる）" },
+        { jp: "ブルドーザ", furigana: "（ぶるどーざ）" },
+        { jp: "フォークリフト", furigana: "（ふぉーくりふと）" },
+        { jp: "モルタルミキサ", furigana: "（もるたるみきさ）" }
+      ],
+      answer: 0,
+      translation: "Máy móc nào thực hiện đào và chất đất bằng cách kết hợp hoạt động của cần, tay cần, gàu và xoay phần thân trên?",
+      explanation: "油圧ショベル (máy đào thủy lực / backhoe) có thân trên xoay 360°, dùng tay cần + gàu để đào và chất đất. Đây là máy đào phổ biến nhất tại công trường.",
+      tip: "🧠 Mẹo: 油圧（ゆあつ）= thủy lực. ショベル = xẻng. Nhớ: Máy đào quay được thân là 油圧ショベル!"
+    },
+    {
+      num: "第3問",
+      jp: "クローラ式の走行装置をもち、前面に排土板を装着して掘削や運搬を行う機械はどれか。",
+      furigana: "（くろーらしきのそうこうそうちをもち、ぜんめんにはいどばんをそうちゃくしてくっさくやうんぱんをおこなうきかいはどれか。）",
+      choices: [
+        { jp: "パワーショベル", furigana: "（ぱわーしょべる）" },
+        { jp: "ブルドーザ", furigana: "（ぶるどーざ）" },
+        { jp: "グラブ浚渫船", furigana: "（ぐらぶしゅんせつせん）" },
+        { jp: "バイブロハンマ", furigana: "（ばいぶろはんま）" }
+      ],
+      answer: 1,
+      translation: "Máy nào dùng hệ thống bánh xích và có lưỡi ủi phía trước để đào và vận chuyển đất?",
+      explanation: "ブルドーザ (máy ủi) đi bằng bánh xích (クローラ) và có lưỡi ủi (排土板) phía trước để san lấp và đẩy đất. Máy mạnh mẽ, dùng cho địa hình gồ ghề.",
+      tip: "🧠 Mẹo: 排土板（はいどばん）= 排（đẩy）+ 土（đất）+ 板（tấm）= Lưỡi ủi đất. ブルドーザ = Bulldozer!"
+    },
+    {
+      num: "第4問",
+      jp: "バケットが前方に取り付けられたトラクター型の機械はどれか。",
+      furigana: "（ばけっとがぜんぽうにとりつけられたとらくたーがたのきかいはどれか。）",
+      choices: [
+        { jp: "バックホウ", furigana: "（ばっくほう）" },
+        { jp: "ブルドーザ", furigana: "（ぶるどーざ）" },
+        { jp: "トラクターショベル", furigana: "（とらくたーしょべる）" },
+        { jp: "モーターグレーダ", furigana: "（もーたーぐれーだ）" }
+      ],
+      answer: 2,
+      translation: "Máy kiểu máy kéo có gắn gàu phía trước là máy gì?",
+      explanation: "トラクターショベル (máy xúc bánh lốp) là loại máy xúc gắn gàu phía trước, thường dùng để xúc và vận chuyển đất, cát đá rời. Còn gọi là ホイールローダー.",
+      tip: "🧠 Mẹo: トラクター（máy kéo）+ ショベル（xẻng/gàu）= Máy kéo có gàu PHÍA TRƯỚC. Khác với バックホウ gàu ở phía sau."
+    },
+    {
+      num: "第5問",
+      jp: "地表面や砕石などの路盤材を平坦に仕上げる機械はどれか。",
+      furigana: "（ちひょうめんやさいせきなどのろばんざいをへいたんにしあげるきかいはどれか。）",
+      choices: [
+        { jp: "モーターグレーダ", furigana: "（もーたーぐれーだ）" },
+        { jp: "タイヤローラ", furigana: "（たいやろーら）" },
+        { jp: "スクレーパ", furigana: "（すくれーぱ）" },
+        { jp: "ブルドーザ", furigana: "（ぶるどーざ）" }
+      ],
+      answer: 0,
+      translation: "Máy nào dùng để san phẳng bề mặt đất hoặc lớp vật liệu nền đường?",
+      explanation: "モーターグレーダ (máy san phẳng) có lưỡi dao nghiêng ở giữa thân, chuyên dùng để san phẳng mặt đường hoặc nền móng. Cực kỳ quan trọng trong thi công đường.",
+      tip: "🧠 Mẹo: グレーダ = Grader (tiếng Anh). Hình dung máy này kéo lưỡi dao phẳng trên mặt đất như bàn ủi."
+    },
+    {
+      num: "第6問",
+      jp: "掘削・積込・運搬・散土を1台で行う機械はどれか。",
+      furigana: "（くっさく・つみこみ・うんぱん・さんどを1だいでおこなうきかいはどれか。）",
+      choices: [
+        { jp: "モーターグレーダ", furigana: "（もーたーぐれーだ）" },
+        { jp: "バックホウ", furigana: "（ばっくほう）" },
+        { jp: "スクレーパ", furigana: "（すくれーぱ）" },
+        { jp: "ブルドーザ", furigana: "（ぶるどーざ）" }
+      ],
+      answer: 2,
+      translation: "Máy nào có thể thực hiện đồng thời 4 việc: đào, xúc, vận chuyển, rải đất chỉ bằng một thiết bị?",
+      explanation: "スクレーパ là máy đa năng hiếm có: vừa cắt đào đất, vừa xúc chứa, vừa tự vận chuyển và rải đất ra. Tiết kiệm nhân lực và thiết bị cho công trình lớn.",
+      tip: "🧠 Mẹo: Nhớ 4 chức năng: 掘（đào）→ 積（xúc）→ 運（chở）→ 散（rải). スクレーパ làm cả 4 trong 1!"
+    },
+    {
+      num: "第7問",
+      jp: "さまざまな形のコンクリートブロックを使う利点は何ですか？",
+      furigana: "（さまざまなかたちのコンクリートブロックをつかうりてんはなんですか？）",
+      image: "https://i.imgur.com/PxVXdyV.png",
+      choices: [
+        { jp: "美しさを高めるため", furigana: "（うつくしさをたかめるため）" },
+        { jp: "費用を抑えるため", furigana: "（ひようをおさえるため）" },
+        { jp: "耐波性を高めるため", furigana: "（たいなみせいをたかめるため）" }
+      ],
+      answer: 2,
+      translation: "Lợi ích của việc dùng các khối bê tông có nhiều hình dạng khác nhau là gì?",
+      explanation: "Các khối bê tông nhiều hình dạng (như tetrapod) tạo ra khe hở không đều nhau, giúp phá vỡ và hấp thụ năng lượng sóng tốt hơn → tăng 耐波性 (khả năng chịu sóng).",
+      tip: "🧠 Mẹo: 耐波性（たいなみせい）= 耐（chịu）+ 波（sóng）+ 性（tính năng）. Hình tetrapod ở bờ biển = tăng chịu sóng!"
+    },
+    {
+      num: "第8問",
+      jp: "堅い岩や岩盤を砕くために使われる機械はどれか。",
+      furigana: "（かたいいわやがんばんをくだくためにつかわれるきかいはどれか。）",
+      choices: [
+        { jp: "ブルドーザ", furigana: "（ぶるどーざ）" },
+        { jp: "さく岩機", furigana: "（さくがんき）" },
+        { jp: "クレーン", furigana: "（くれーん）" },
+        { jp: "トラックミキサー", furigana: "（とらっくみきさー）" }
+      ],
+      answer: 1,
+      translation: "Máy nào dùng để phá vỡ đá cứng hoặc nền đá?",
+      explanation: "さく岩機 (máy khoan đá) dùng lực khoan hoặc đập để tạo lỗ trong đá cứng, phục vụ cho việc đặt thuốc nổ hoặc tách vỡ đá. Thiết yếu trong thi công hầm và đá.",
+      tip: "🧠 Mẹo: 岩（いわ）= đá. さく岩機 = máy ĐỤC đá. Nghe giống Sakusen (tác chiến) vào đá!"
+    },
+    {
+      num: "第9問",
+      jp: "動力で荷を吊り上げて水平に運ぶことができる機械はどれか。",
+      furigana: "（どうりょくでにをつりあげてすいへいにはこぶことができるきかいはどれか。）",
+      choices: [
+        { jp: "ブルドーザ", furigana: "（ぶるどーざ）" },
+        { jp: "モーターグレーダ", furigana: "（もーたーぐれーだ）" },
+        { jp: "クレーン", furigana: "（くれーん）" },
+        { jp: "スクレーパ", furigana: "（すくれーぱ）" }
+      ],
+      answer: 2,
+      translation: "Máy nào dùng động lực để nâng vật nặng và di chuyển theo phương ngang?",
+      explanation: "クレーン (cần cẩu) dùng dây cáp và động cơ để nâng và di chuyển hàng hóa theo cả chiều đứng lẫn ngang. Có nhiều loại: tháp cẩu, cẩu bánh xích, cẩu xe tải...",
+      tip: "🧠 Mẹo: Crane (tiếng Anh) = クレーン. 吊り上げ（つりあげ）= nâng lên. クレーン = nâng + di chuyển ngang!"
+    },
+    {
+      num: "第10問",
+      jp: "推進管を押し出す入口部分で、地下水や滑材の漏れを防止する設備はどれか。",
+      furigana: "（すいしんかんをおしだすいりぐちぶぶんで、ちかすいやかつざいのもれをぼうしするせつびはどれか。）",
+      choices: [
+        { jp: "押輪", furigana: "（おしわ）" },
+        { jp: "支圧壁", furigana: "（しあつかべ）" },
+        { jp: "ストラット", furigana: "（すとらっと）" },
+        { jp: "発進坑口", furigana: "（はっしんこうぐち）" }
+      ],
+      answer: 3,
+      translation: "Thiết bị tại cửa đẩy ống vào đất, có chức năng ngăn nước ngầm và vật liệu trơn trượt bị rò rỉ là gì?",
+      explanation: "発進坑口 là cửa khởi đầu của thi công đẩy ống (推進工法). Nó bịt kín điểm ống đi vào đất để ngăn nước ngầm (地下水) và chất bôi trơn (滑材) không bị rò ra ngoài.",
+      tip: "🧠 Mẹo: 発進（はっしん）= khởi hành, 坑口（こうぐち）= cửa hầm. → Cửa ĐẦU của đường hầm = nơi bịt kín!"
+    },
+    {
+      num: "第11問",
+      jp: "元押ジャッキの力を推進管に均等に伝達するための部材はどれか。",
+      furigana: "（もとおしじゃっきのちからをすいしんかんにきんとうにでんたつするためのぶざいはどれか。）",
+      choices: [
+        { jp: "ストラット", furigana: "（すとらっと）" },
+        { jp: "押輪", furigana: "（おしわ）" },
+        { jp: "押角", furigana: "（おしかど）" },
+        { jp: "中押設備", furigana: "（なかおしせつび）" }
+      ],
+      answer: 1,
+      translation: "Bộ phận nào giúp phân phối đều lực đẩy từ kích thủy lực lên toàn bộ mặt cắt ống?",
+      explanation: "押輪 (vòng đẩy) là vòng kim loại đặt giữa kích và đầu ống, giúp lực đẩy phân bổ đều lên toàn bộ chu vi ống, tránh ứng suất tập trung gây nứt vỡ ống.",
+      tip: "🧠 Mẹo: 押（おし）= đẩy, 輪（わ）= vòng tròn. → Vòng tròn đẩy = phân phối lực đều!"
+    },
+    {
+      num: "第12問",
+      jp: "元押ジャッキの推進力が不足したとき、トンネル中間部で補助する設備はどれか。",
+      furigana: "（もとおしじゃっきのすいしんりょくがふそくしたとき、とんねるちゅうかんぶでほじょするせつびはどれか。）",
+      choices: [
+        { jp: "推進台", furigana: "（すいしんだい）" },
+        { jp: "支圧壁", furigana: "（しあつかべ）" },
+        { jp: "中押設備", furigana: "（なかおしせつび）" },
+        { jp: "押角", furigana: "（おしかど）" }
+      ],
+      answer: 2,
+      translation: "Khi lực đẩy từ kích đầu không đủ, thiết bị phụ trợ ở giữa đường hầm là gì?",
+      explanation: "中押設備 là hệ thống kích phụ đặt giữa dãy ống, hoạt động như 'trạm tiếp sức' khi lực đẩy từ đầu nguồn suy yếu do ma sát tăng theo chiều dài.",
+      tip: "🧠 Mẹo: 中（なか）= giữa, 押（おし）= đẩy. → Đẩy ở GIỮA = trạm tiếp sức lực đẩy!"
+    },
+    {
+      num: "第13問",
+      jp: "滑材や裏込め材などの必要な材料を供給する設備はどれか。",
+      furigana: "（かつざいやうらごめざいなどのひつようなざいりょうをきょうきゅうするせつびはどれか。）",
+      choices: [
+        { jp: "クレーン設備", furigana: "（くれーんせつび）" },
+        { jp: "注入設備", furigana: "（ちゅうにゅうせつび）" },
+        { jp: "中押設備", furigana: "（なかおしせつび）" },
+        { jp: "掘進機受台", furigana: "（くっしんきうけだい）" }
+      ],
+      answer: 1,
+      translation: "Thiết bị nào dùng để cung cấp các vật liệu như chất bôi trơn và vữa lót?",
+      explanation: "注入設備 (thiết bị bơm vào) bơm chất bôi trơn (滑材) vào xung quanh ống để giảm ma sát khi đẩy, và bơm vữa lấp đầy khoảng trống sau ống (裏込め材).",
+      tip: "🧠 Mẹo: 注入（ちゅうにゅう）= bơm vào, tiêm vào. → 注入設備 = máy bơm chất vào đất!"
+    },
+    {
+      num: "第14問",
+      jp: "河川工事で起こりやすい事故について、最も正しいものを一つ選んでください。",
+      furigana: "（かせんこうじでおこりやすいじこについて、もっともただしいものをひとつえらんでください。）",
+      image: "https://i.imgur.com/ge0YY4d.png",
+      choices: [
+        { jp: "小型の建設機械による転倒事故が多い", furigana: "（こがたのけんせつきかいによるてんとうじこがおおい）" },
+        { jp: "人員が増加するため、作業中の衝突事故が多い", furigana: "（じんいんがぞうかするため、さぎょうちゅうのしょうとつじこがおおい）" },
+        { jp: "法面からの転倒や移動車両にひかれる事故が多い", furigana: "（のりめんからのてんとうやいどうしゃりょうにひかれるじこがおおい）" }
+      ],
+      answer: 2,
+      translation: "Loại tai nạn nào xảy ra nhiều nhất tại công trình ven sông?",
+      explanation: "Tại công trình sông (河川工事), địa hình có mái dốc (法面) và xe cơ giới di chuyển liên tục. Tai nạn phổ biến nhất là ngã từ mái dốc hoặc bị xe đang chạy cán phải.",
+      tip: "🧠 Mẹo: 法面（のりめん）= mái dốc ven sông. Luôn cẩn thận khi làm việc gần mái dốc và đường xe chạy!"
+    },
+    {
+      num: "第15問",
+      jp: "トンネルの完成後、掘進機などを回収するために使う立坑はどれか。",
+      furigana: "（とんねるのかんせいご、くっしんきなどをかいしゅうするためにつかうたてこうはどれか。）",
+      choices: [
+        { jp: "発進立坑", furigana: "（はっしんたてこう）" },
+        { jp: "到達立坑", furigana: "（とうたつたてこう）" },
+        { jp: "中押設備", furigana: "（なかおしせつび）" },
+        { jp: "押輪", furigana: "（おしわ）" }
+      ],
+      answer: 1,
+      translation: "Hố thi công nào dùng để thu hồi máy đào sau khi hoàn thành đường hầm?",
+      explanation: "到達立坑 là hố ở điểm CUỐI của đường hầm. Khi máy đào đi từ đầu đến cuối, nó sẽ được kéo lên tại 到達立坑 này để tái sử dụng hoặc bảo dưỡng.",
+      tip: "🧠 Mẹo: 到達（とうたつ）= đến nơi, đích đến. 発進（はっしん）= xuất phát. → Đến nơi mới thu hồi máy!"
+    },
+    {
+      num: "第16問",
+      jp: "次のうち、クローラクレーンに最も適した地形はどれですか？",
+      furigana: "（つぎのうち、くろーらくれーんにもっともてきしたちけいはどれですか？）",
+      image: "https://i.imgur.com/DTe6jte.png",
+      choices: [
+        { jp: "コンクリートで舗装された地面", furigana: "（こんくりーとでほそうされたじめん）" },
+        { jp: "室内の平らな床", furigana: "（しつないのたいらなゆか）" },
+        { jp: "雪の上や未舗装の地面", furigana: "（ゆきのうえやみほそうのじめん）" }
+      ],
+      answer: 2,
+      translation: "Địa hình nào phù hợp nhất với cần cẩu bánh xích (クローラクレーン)?",
+      explanation: "クローラクレーン (cần cẩu bánh xích) có bánh xích rộng, phân tán trọng lượng tốt → hoạt động được trên đất mềm, tuyết, đất chưa lát. Ngược lại, bánh lốp sẽ bị lún.",
+      tip: "🧠 Mẹo: クローラ = bánh xích (như xe tăng). Bánh xích → không bị lún → phù hợp đất mềm/tuyết!"
+    },
+    {
+      num: "第17問",
+      jp: "カッターヘッドで海底を削り、土砂と海水を吸い取る船はどれか。",
+      furigana: "（かったーへっどでかいていをけずり、どしゃとかいすいをすいとるふねはどれか。）",
+      choices: [
+        { jp: "ポンプ浚渫船", furigana: "（ぽんぷしゅんせつせん）" },
+        { jp: "グラブ浚渫船", furigana: "（ぐらぶしゅんせつせん）" },
+        { jp: "起重機船", furigana: "（きじゅうきせん）" },
+        { jp: "コンクリートミキサー船", furigana: "（こんくりーとみきさーせん）" }
+      ],
+      answer: 0,
+      translation: "Tàu nào dùng đầu cắt để phá đáy biển, rồi hút cả đất cát và nước biển lên?",
+      explanation: "ポンプ浚渫船 có đầu cắt quay (カッターヘッド) để cắt bùn đáy biển, sau đó hút hỗn hợp bùn + nước lên tàu. Hiệu quả cao với đất mềm và bùn.",
+      tip: "🧠 Mẹo: 浚渫（しゅんせつ）= nạo vét. ポンプ = bơm. → Tàu nạo vét bằng bơm hút!"
+    },
+    {
+      num: "第18問",
+      jp: "作業時に墜落制止用器具を正しく使用しないことがあると、どのようなリスクがありますか？",
+      furigana: "（さぎょうじについらくせいしようきぐをただしくしようしないことがあると、どのようなりすくがありますか？）",
+      image: "https://i.imgur.com/sxA3YNd.png",
+      choices: [
+        { jp: "作業効率が向上する", furigana: "（さぎょうこうりつがこうじょうする）" },
+        { jp: "作業現場の環境が改善する", furigana: "（さぎょうげんばのかんきょうがかいぜんする）" },
+        { jp: "墜落事故のリスクが高まる", furigana: "（ついらくじこのりすくがたかまる）" }
+      ],
+      answer: 2,
+      translation: "Nếu không sử dụng đúng cách thiết bị ngăn ngừa ngã khi làm việc, rủi ro nào sẽ tăng cao?",
+      explanation: "墜落制止用器具 (dây đai an toàn / thiết bị ngăn ngã) là bắt buộc khi làm việc trên cao. Không dùng đúng cách sẽ tăng nguy cơ 墜落事故 (tai nạn rơi ngã) nghiêm trọng.",
+      tip: "🧠 Mẹo: 墜落（ついらく）= rơi ngã. 制止（せいし）= ngăn chặn. → Dây đai NGĂN rơi ngã. Không dùng = nguy hiểm!"
+    },
+    {
+      num: "第19問",
+      jp: "海洋土木工事において、工事現場の周りに設置して、工事現場を工事以外の船に知らせる機材を何というか。",
+      furigana: "（かいようどぼくこうじにおいて、こうじげんばのまわりにせっちして、こうじげんばをこうじいがいのふねにしらせるきざいをなんというか。）",
+      image: "https://i.imgur.com/McvA9yk.png",
+      choices: [
+        { jp: "浮標", furigana: "（ふひょう）" },
+        { jp: "錨", furigana: "（いかり）" },
+        { jp: "ソナー", furigana: "（そなー）" }
+      ],
+      answer: 0,
+      translation: "Thiết bị đặt quanh công trường biển để báo hiệu cho tàu bè khác là gì?",
+      explanation: "浮標 (phao báo hiệu) được đặt quanh khu vực thi công trên biển để cảnh báo và hướng dẫn tàu thuyền khác không đi vào vùng nguy hiểm. Một số có đèn phát sáng ban đêm.",
+      tip: "🧠 Mẹo: 浮（うく）= nổi, 標（ひょう）= dấu hiệu. → Phao nổi báo hiệu = 浮標. Như phao phân làn giao thông trên biển!"
+    },
+    {
+      num: "第20問",
+      jp: "土砂や石材を運び、自分で移動して投げ入れもできる船はどれか。",
+      furigana: "（どしゃやせきざいをはこび、じぶんでいどうしてなげいれもできるふねはどれか。）",
+      choices: [
+        { jp: "揚錨船", furigana: "（ようびょうせん）" },
+        { jp: "土運船", furigana: "（どうんせん）" },
+        { jp: "ガット船", furigana: "（がっとせん）" },
+        { jp: "引船", furigana: "（ひきふね）" }
+      ],
+      answer: 2,
+      translation: "Tàu nào có thể tự di chuyển, xúc và đổ đất đá vật liệu vào nơi cần?",
+      explanation: "ガット船 là tàu tự hành có thể xúc và chứa đất đá, tự di chuyển đến vị trí cần và đổ xuống. Khác với 土運船 chỉ chứa và chở, không tự xúc được.",
+      tip: "🧠 Mẹo: ガット = gàu xúc + tàu. Có thể tự XÚC + tự CHẠY + tự ĐỔ = 3 trong 1!"
+    }
+  ]
+},
+{
+  title: "Đề 2",
+  titleJP: "第２回",
+  topic: "Tàu công trình & Thiết bị xây dựng",
+  questions: [
+    {
+      num: "第21問",
+      jp: "他の船のアンカー（錨）を巻き上げたり、海に投げ込むための船はどれか。",
+      furigana: "（たのふねのあんかー（いかり）をまきあげたり、うみになげこむためのふねはどれか。）",
+      choices: [
+        { jp: "ガット船", furigana: "（がっとせん）" },
+        { jp: "ソナー船", furigana: "（そなーせん）" },
+        { jp: "揚錨船", furigana: "（ようびょうせん）" },
+        { jp: "起重機船", furigana: "（きじゅうきせん）" }
+      ],
+      answer: 2,
+      translation: "Tàu nào dùng để kéo lên hoặc thả neo cho các tàu khác?",
+      explanation: "揚錨船 (tàu kéo neo) có tời chuyên dụng để kéo neo (アンカー) lên khỏi biển hoặc thả neo xuống cho các tàu công trình khác như tàu nạo vét, cẩu...",
+      tip: "🧠 Mẹo: 揚（あげる）= kéo lên, 錨（いかり）= neo. → Tàu KÉO NEO = 揚錨船!"
+    },
+    {
+      num: "第22問",
+      jp: "海の深さを測るために、重りのついたロープを使う測量道具はどれか。",
+      furigana: "（うみのふかさをはかるために、おもりのついたろーぷをつかうそくりょうどうぐはどれか。）",
+      choices: [
+        { jp: "フロート", furigana: "（ふろーと）" },
+        { jp: "レッド", furigana: "（れっど）" },
+        { jp: "グラブバケット", furigana: "（ぐらぶばけっと）" },
+        { jp: "ソナー", furigana: "（そなー）" }
+      ],
+      answer: 1,
+      translation: "Dụng cụ đo độ sâu nước biển bằng dây và quả nặng là gì?",
+      explanation: "レッド (dây đo thủ công) là sợi dây có chia vạch và đầu nặng, thả xuống biển cho đến khi chạm đáy rồi đọc số đo. Là phương pháp đo sâu truyền thống, đơn giản.",
+      tip: "🧠 Mẹo: レッド = Lead line (tiếng Anh). 重り（おもり）= quả nặng thả xuống đo sâu. Đơn giản nhưng hiệu quả!"
+    },
+    {
+      num: "第23問",
+      jp: "工事現場を他の船に知らせ、接近を避けさせるために設置されるものはどれか。",
+      furigana: "（こうじげんばをたのふねにしらせ、せっきんをさけさせるためにせっちされるものはどれか。）",
+      choices: [
+        { jp: "レッド", furigana: "（れっど）" },
+        { jp: "浮標", furigana: "（ふひょう）" },
+        { jp: "矢板", furigana: "（やいた）" },
+        { jp: "杭", furigana: "（くい）" }
+      ],
+      answer: 1,
+      translation: "Vật gì được đặt để báo cho tàu thuyền khác biết có công trường và tránh đến gần?",
+      explanation: "浮標 (phao báo hiệu) được đặt quanh khu vực thi công trên biển. Có màu sắc đặc trưng, một số có đèn nhấp nháy ban đêm, giúp tàu bè nhận biết và tránh vào vùng nguy hiểm.",
+      tip: "🧠 Mẹo: 浮標 = phao nổi báo hiệu. Nhớ: các phao màu đỏ/vàng ở bờ biển = 浮標!"
+    },
+    {
+      num: "第24問",
+      jp: "墜落事故を防ぐために足元に対してどのような注意が必要ですか？",
+      furigana: "（ついらくじこをふせぐためにあしもとにたいしてどのようなちゅういがひつようですか？）",
+      image: "https://i.imgur.com/QL5rNnk.png",
+      choices: [
+        { jp: "通路以外の場所で作業すること", furigana: "（つうろいがいのばしょでさぎょうすること）" },
+        { jp: "足元に注意するだけでなく、通路に余分な物を置かないこと", furigana: "（あしもとにちゅういするだけでなく、つうろによぶんなものをおかないこと）" },
+        { jp: "足元の物に気をつけないこと", furigana: "（あしもとのものにきをつけないこと）" }
+      ],
+      answer: 1,
+      translation: "Để phòng ngừa tai nạn ngã, cần chú ý điều gì về chân?",
+      explanation: "Phòng ngừa ngã không chỉ là chú ý bước chân, mà còn phải đảm bảo đường đi (通路) không có vật dụng thừa gây vấp ngã. Giữ lối đi thông thoáng là biện pháp an toàn cơ bản.",
+      tip: "🧠 Mẹo: An toàn = Chú ý chân + Dọn sạch lối đi. 2 việc phải làm cùng lúc!"
+    },
+    {
+      num: "第25問",
+      jp: "ボーリングマシンは、どのような場合に特に利用される機械ですか？",
+      furigana: "（ぼーりんぐましんは、どのようなばあいにとくにりようされるきかいですか？）",
+      choices: [
+        { jp: "地質調査や井戸の作成の際", furigana: "（ちしつちょうさやいどのさくせいのさい）" },
+        { jp: "建物の仕上げ作業の際", furigana: "（たてもののしあげさぎょうのさい）" },
+        { jp: "地上の金属削減の際", furigana: "（ちじょうのきんぞくさくげんのさい）" },
+        { jp: "コンクリートの研磨の際", furigana: "（こんくりーとのけんまのさい）" }
+      ],
+      answer: 0,
+      translation: "Máy khoan (ボーリングマシン) thường được sử dụng trong trường hợp nào?",
+      explanation: "ボーリングマシン dùng để khoan sâu vào lòng đất nhằm điều tra địa chất (地質調査) hoặc tạo giếng (井戸). Cần thiết trước khi thi công móng hay cọc lớn.",
+      tip: "🧠 Mẹo: Boring = Khoan. Khoan đất = điều tra địa chất + làm giếng. Không phải mài hay đánh bóng!"
+    },
+    {
+      num: "第26問",
+      jp: "施工の現場で行う墨だしは、何を助けるためのものですか？",
+      furigana: "（せこうのげんばでおこなうすみだしは、なにをたすけるためのものですか？）",
+      choices: [
+        { jp: "効率的な作業計画", furigana: "（こうりつてきなさぎょうけいかく）" },
+        { jp: "構造物の耐久性向上", furigana: "（こうぞうぶつのたいきゅうせいこうじょう）" },
+        { jp: "部材の位置確認と組み立て精度の向上", furigana: "（ぶざいのいちかくにんとくみたてせいどのこうじょう）" },
+        { jp: "安全基準の設定", furigana: "（あんぜんきじゅんのせってい）" }
+      ],
+      answer: 2,
+      translation: "Việc đánh mực (墨だし) trên công trường giúp ích cho điều gì?",
+      explanation: "墨だし là kỹ thuật đánh dấu vị trí chính xác của cấu kiện lên sàn/tường bằng mực. Giúp xác định vị trí chuẩn và tăng độ chính xác khi lắp ráp kết cấu.",
+      tip: "🧠 Mẹo: 墨（すみ）= mực, だし = kéo ra. → Kéo đường mực = xác định VỊ TRÍ CHÍNH XÁC!"
+    },
+    {
+      num: "第27問",
+      jp: "ろ過するための網が取り付けられた給水管を、何というか。",
+      furigana: "（ろかするためのあみがとりつけられたきゅうすいかんを、なんというか。）",
+      choices: [
+        { jp: "ケーシング管", furigana: "（けーしんぐかん）" },
+        { jp: "ライザー管", furigana: "（らいざーかん）" },
+        { jp: "ウォータージェット", furigana: "（うぉーたーじぇっと）" },
+        { jp: "ドレーン管", furigana: "（どれーんかん）" }
+      ],
+      answer: 1,
+      translation: "Ống cấp nước có gắn lưới lọc là gì?",
+      explanation: "ライザー管 là ống hút nước trong công trình hạ mực nước ngầm (ウェルポイント工法). Có lưới lọc gắn ở phần đầu để hút nước ngầm mà không hút theo đất cát.",
+      tip: "🧠 Mẹo: Riser = ống dẫn lên. ライザー管 có lưới lọc = hút nước từ đất lên, lọc sạch cát!"
+    },
+    {
+      num: "第28問",
+      jp: "夜になると、浮標はどのような特徴を持っていますか？",
+      furigana: "（よるになると、ふひょうはどのようなとくちょうをもっていますか？）",
+      choices: [
+        { jp: "自動で水中に沈む", furigana: "（じどうですいちゅうにしずむ）" },
+        { jp: "光るものもある", furigana: "（ひかるものもある）" },
+        { jp: "音を出す", furigana: "（おとをだす）" }
+      ],
+      answer: 1,
+      translation: "Ban đêm, phao báo hiệu (浮標) có đặc điểm gì?",
+      explanation: "Nhiều loại 浮標 có đèn LED hoặc đèn chớp (光るもの) để dễ nhận biết ban đêm, giúp tàu thuyền tránh đâm vào khu vực công trường trong bóng tối.",
+      tip: "🧠 Mẹo: Phao ban đêm = 光る（ひかる）= phát sáng. Một số còn phát âm thanh nhưng điều đặc trưng nhất là ĐÈN!"
+    },
+    {
+      num: "第29問",
+      jp: "ライザー管の外側に設置され、真空状態にして間隙水を吸い上げるための管を、何というか。",
+      furigana: "（らいざーかんのそとがわにせっちされ、しんくうじょうたいにしてかんげきみずをすいあげるためのかんを、なんというか。）",
+      choices: [
+        { jp: "ドレーン管", furigana: "（どれーんかん）" },
+        { jp: "ウォータージェット", furigana: "（うぉーたーじぇっと）" },
+        { jp: "ケーシング管", furigana: "（けーしんぐかん）" },
+        { jp: "ポンプ管", furigana: "（ぽんぷかん）" }
+      ],
+      answer: 2,
+      translation: "Ống đặt bên ngoài ライザー管, tạo chân không để hút nước ngầm từ khe hở đất là gì?",
+      explanation: "ケーシング管 là ống bao bên ngoài ライザー管 trong hệ thống ウェルポイント. Tạo môi trường chân không quanh ライザー管 để nước ngầm từ đất bị hút vào hiệu quả hơn.",
+      tip: "🧠 Mẹo: Casing = ống bao ngoài. ケーシング管 bao ngoài + tạo chân không = kéo nước vào mạnh hơn!"
+    },
+    {
+      num: "第30問",
+      jp: "ウェルポイント工事で、大口径の孔を開けるために用いられる機械を、何というか。",
+      furigana: "（うぇるぽいんとこうじで、だいこうけいのあなをあけるためにもちいられるきかいを、なんというか。）",
+      choices: [
+        { jp: "ロータリーパーカッションドリル", furigana: "（ろーたりーぱーかっしょんどりる）" },
+        { jp: "ライザー管", furigana: "（らいざーかん）" },
+        { jp: "サンドポンプ", furigana: "（さんどぽんぷ）" },
+        { jp: "エアハンマー", furigana: "（えあはんまー）" }
+      ],
+      answer: 0,
+      translation: "Máy nào dùng để tạo lỗ lớn trong công trình giếng hạ mực nước (ウェルポイント)?",
+      explanation: "ロータリーパーカッションドリル kết hợp lực xoay (ロータリー) và lực đập (パーカッション) để khoan lỗ lớn đường kính lớn, phục vụ lắp đặt ウェルポイント.",
+      tip: "🧠 Mẹo: Rotary = xoay, Percussion = đập. Xoay + Đập = khoan lỗ TO nhanh hơn!"
+    },
+    {
+      num: "第31問",
+      jp: "アスファルトを均等に敷きならすために使われる機械を、何というか。",
+      furigana: "（あすふぁるとをきんとうにしきならすためにつかわれるきかいを、なんというか。）",
+      choices: [
+        { jp: "アスファルトフィニッシャー", furigana: "（あすふぁるとふぃにっしゃー）" },
+        { jp: "ブレーカ", furigana: "（ぶれーか）" },
+        { jp: "ディストリビューター", furigana: "（でぃすとりびゅーたー）" },
+        { jp: "ハンドガイドローラー", furigana: "（はんどがいどろーらー）" }
+      ],
+      answer: 0,
+      translation: "Máy nào dùng để trải nhựa đường đồng đều?",
+      explanation: "アスファルトフィニッシャー (máy rải nhựa) vừa trải nhựa vừa san phẳng bề mặt đường một cách đồng đều, đảm bảo độ dày và độ phẳng tiêu chuẩn.",
+      tip: "🧠 Mẹo: Finisher = hoàn thiện. アスファルトフィニッシャー = máy hoàn thiện mặt đường nhựa!"
+    },
+    {
+      num: "第32問",
+      jp: "アスファルトやコンクリートを切断するために使う機械はどれか。",
+      furigana: "（あすふぁるとやこんくりーとをせつだんするためにつかうきかいはどれか。）",
+      choices: [
+        { jp: "コンクリートカッター", furigana: "（こんくりーとかったー）" },
+        { jp: "ブレーカ", furigana: "（ぶれーか）" },
+        { jp: "ハンドガイドローラー", furigana: "（はんどがいどろーらー）" },
+        { jp: "バックホウ", furigana: "（ばっくほう）" }
+      ],
+      answer: 0,
+      translation: "Máy nào dùng để cắt nhựa đường hoặc bê tông?",
+      explanation: "コンクリートカッター dùng đĩa cắt kim cương quay tốc độ cao để cắt thẳng qua bê tông hoặc nhựa đường, phục vụ sửa chữa hoặc thi công đường.",
+      tip: "🧠 Mẹo: Cutter = dụng cụ cắt. コンクリートカッター = máy CẮT bê tông. Khác với ブレーカ là máy ĐẬP VỠ!"
+    },
+    {
+      num: "第33問",
+      jp: "アースドリル工法で、ドリリングバケットを回転させて穴を掘る機械を、何というか。",
+      furigana: "（あーすどりるこうほうで、どりりんぐばけっとをかいてんさせてあなをほるきかいを、なんというか。）",
+      choices: [
+        { jp: "アースドリル掘削機", furigana: "（あーすどりるくっさくき）" },
+        { jp: "ハンマグラブ", furigana: "（はんまぐらぶ）" },
+        { jp: "パイルドライバ", furigana: "（ぱいるどらいば）" },
+        { jp: "全周回転掘削機", furigana: "（ぜんしゅうかいてんくっさくき）" }
+      ],
+      answer: 0,
+      translation: "Trong phương pháp đóng cọc bằng khoan (アースドリル工法), máy quay gàu khoan để tạo lỗ là gì?",
+      explanation: "アースドリル掘削機 dùng gàu khoan quay để cắt đất và lấy đất lên, tạo lỗ lớn cho cọc nhồi bê tông tại chỗ (場所打ちコンクリート杭).",
+      tip: "🧠 Mẹo: Earth Drill = khoan đất. Gàu quay → tạo hố → đổ bê tông vào = CỌC NHỒI!"
+    },
+    {
+      num: "第34問",
+      jp: "全周回転掘削機と一緒に使い、ケーシングチューブ内の土砂を取り出すための装置はどれか。",
+      furigana: "（ぜんしゅうかいてんくっさくきといっしょにつかい、けーしんぐちゅーぶないのどしゃをとりだすためのそうちはどれか。）",
+      choices: [
+        { jp: "パイルドライバ", furigana: "（ぱいるどらいば）" },
+        { jp: "アースドリル掘削機", furigana: "（あーすどりるくっさくき）" },
+        { jp: "ハンマグラブ", furigana: "（はんまぐらぶ）" },
+        { jp: "クラムシェル", furigana: "（くらむしぇる）" }
+      ],
+      answer: 2,
+      translation: "Thiết bị dùng cùng với máy khoan quay toàn chu vi để lấy đất trong ống casing là gì?",
+      explanation: "ハンマグラブ là gàu ngoạm rơi tự do được thả vào trong ống casing (ケーシングチューブ) để ngoạm đất cát ra ngoài khi thi công cọc theo phương pháp quay toàn chu vi.",
+      tip: "🧠 Mẹo: Hammer Grab = búa ngoạm. Thả xuống → ngoạm đất → kéo lên. Dùng trong ống casing!"
+    },
+    {
+      num: "第35問",
+      jp: "門型の建枠を中心に、ジャッキ・筋交・鋼製布板などの基本部材を組み立てる足場を、何というか。",
+      furigana: "（もんがたのたてわくをちゅうしんに、じゃっきすじかいこうせいぬのいたなどのきほんぶざいをくみたてるあしばを、なんというか。）",
+      choices: [
+        { jp: "単管足場", furigana: "（たんかんあしば）" },
+        { jp: "吊り足場", furigana: "（つりあしば）" },
+        { jp: "移動式足場", furigana: "（いどうしきあしば）" },
+        { jp: "枠組足場", furigana: "（わくぐみあしば）" }
+      ],
+      answer: 3,
+      translation: "Loại giàn giáo dùng khung thép hình cổng làm đơn vị cơ bản là gì?",
+      explanation: "枠組足場 (giàn giáo khung) dùng khung thép hình chữ П (cổng) lắp ghép lại với tấm sàn, giằng, tay vịn... Phổ biến nhất trong xây dựng dân dụng và công nghiệp.",
+      tip: "🧠 Mẹo: 枠組（わくぐみ）= lắp khung. Hình dung khung thép hình CỬA CỔNG xếp chồng lên nhau = 枠組足場!"
+    },
+    {
+      num: "第36問",
+      jp: "直径48.6mmの鋼管を使い、クランプで組み立てる柔軟性のある足場を、何というか。",
+      furigana: "（ちょっけい48.6mmのこうかんをつかい、くらんぷでくみたてるじゅうなんせいのあるあしばを、なんというか。）",
+      choices: [
+        { jp: "枠組足場", furigana: "（わくぐみあしば）" },
+        { jp: "単管足場", furigana: "（たんかんあしば）" },
+        { jp: "吊り足場", furigana: "（つりあしば）" },
+        { jp: "移動式足場", furigana: "（いどうしきあしば）" }
+      ],
+      answer: 1,
+      translation: "Giàn giáo dùng ống thép đường kính 48.6mm và khớp nối (clamp) để lắp linh hoạt là gì?",
+      explanation: "単管足場 dùng ống thép đơn 48.6mm nối bằng clamp (クランプ), có thể lắp theo nhiều hình dạng linh hoạt, phù hợp không gian hẹp hoặc hình dạng phức tạp.",
+      tip: "🧠 Mẹo: 単管（たんかん）= ống đơn. 48.6mm là tiêu chuẩn Nhật Bản. Nhớ con số này!"
+    },
+    {
+      num: "第37問",
+      jp: "腕木に引っ掛けて固定するフックが付いている、足場の作業床になる部材を、何というか。",
+      furigana: "（うでぎにひっかけてこていするふっくがついている、あしばのさぎょうゆかになるぶざいを、なんというか。）",
+      choices: [
+        { jp: "足場板", furigana: "（あしばいた）" },
+        { jp: "布板", furigana: "（ぬのいた）" },
+        { jp: "幅木", furigana: "（はばき）" },
+        { jp: "防音シート", furigana: "（ぼうおんしーと）" }
+      ],
+      answer: 1,
+      translation: "Tấm sàn giàn giáo có móc cố định vào thanh ngang (腕木) là gì?",
+      explanation: "布板 là tấm sàn kim loại có móc (フック) hai đầu để móc vào thanh ngang của giàn giáo. Khác với 足場板 là ván gỗ không có móc.",
+      tip: "🧠 Mẹo: 布（ぬの）= vải/tấm phủ. 布板 = Tấm sàn CÓ MÓC để lắp vào giàn giáo kim loại!"
+    },
+    {
+      num: "第38問",
+      jp: "足場の外側に取り付け、物の落下を防止する部材を、何というか。",
+      furigana: "（あしばのそとがわにとりつけ、もののらっかをぼうしするぶざいを、なんというか。）",
+      choices: [
+        { jp: "巾木", furigana: "（はばき）" },
+        { jp: "壁つなぎ", furigana: "（かべつなぎ）" },
+        { jp: "防音パネル", furigana: "（ぼうおんぱねる）" },
+        { jp: "ジャッキ", furigana: "（じゃっき）" }
+      ],
+      answer: 0,
+      translation: "Bộ phận lắp ở mép ngoài giàn giáo để ngăn vật rơi xuống là gì?",
+      explanation: "巾木 (tấm chắn chân) là thanh hoặc tấm thấp lắp ở mép sàn giàn giáo, ngăn không cho dụng cụ, vật liệu vô tình bị đẩy và rơi xuống phía dưới.",
+      tip: "🧠 Mẹo: 巾（はば）= chiều rộng, 木（き）= gỗ/thanh. Thanh chắn ở MÉP sàn = 巾木. Ngăn vật rơi xuống!"
+    },
+    {
+      num: "第39問",
+      jp: "ボルト穴の位置がずれているとき、穴の位置を合わせるために使う工具を、何というか。",
+      furigana: "（ぼるとあなのいちがずれているとき、あなのいちをあわせるためにつかうこうぐを、なんというか。）",
+      choices: [
+        { jp: "ボルシン", furigana: "（ぼるしん）" },
+        { jp: "スパナ", furigana: "（すぱな）" },
+        { jp: "レンチ", furigana: "（れんち）" },
+        { jp: "インパクトレンチ", furigana: "（いんぱくとれんち）" }
+      ],
+      answer: 0,
+      translation: "Dụng cụ nào dùng để chỉnh thẳng hàng các lỗ bu lông bị lệch?",
+      explanation: "ボルシン là thanh côn kim loại nhọn đầu (drift pin) dùng để chọc vào 2 lỗ lệch nhau và xoắn/kéo cho thẳng hàng trước khi siết bu lông. Rất quan trọng trong lắp dựng kết cấu thép.",
+      tip: "🧠 Mẹo: ボルシン nghe giống 'bolt shin' (chân bu lông). Dùng để ĐẶT THẲNG HÀNG lỗ bu lông!"
+    },
+    {
+      num: "第40問",
+      jp: "電動でボルトを締め付けるため、内蔵された打撃力を利用する工具を、何というか。",
+      furigana: "（でんどうでぼるとをしめつけるため、ないぞうされただげきりょくをりようするこうぐを、なんというか。）",
+      choices: [
+        { jp: "スパナ", furigana: "（すぱな）" },
+        { jp: "インパクトレンチ", furigana: "（いんぱくとれんち）" },
+        { jp: "ボルシン", furigana: "（ぼるしん）" },
+        { jp: "メガネレンチ", furigana: "（めがねれんち）" }
+      ],
+      answer: 1,
+      translation: "Dụng cụ điện dùng lực đập bên trong để siết bu lông là gì?",
+      explanation: "インパクトレンチ (impact wrench) dùng cơ chế đập lặp lại để tạo lực xoắn lớn siết bu lông. Nhanh hơn và mạnh hơn cờ lê thông thường, phổ biến trong lắp kết cấu thép.",
+      tip: "🧠 Mẹo: Impact = va đập. インパクトレンチ = cờ lê điện có LỰC ĐẬP. Nhanh gấp nhiều lần cờ lê tay!"
+    }
+  ]
+},
+{
+  title: "Đề 3",
+  titleJP: "第３回",
+  topic: "Thép cốt & Ván khuôn & Thiết bị",
+  questions: [
+    {
+      num: "第41問",
+      jp: "電気と油圧を使って、鉄筋を曲げることができる携帯用の機械を、何というか。",
+      furigana: "（でんきとゆあつをつかって、てっきんをまげることができるけいたいようのきかいを、なんというか。）",
+      choices: [
+        { jp: "鉄筋ベンダー", furigana: "（てっきんべんだー）" },
+        { jp: "定置式鉄筋曲げ機", furigana: "（ていちしきてっきんまげき）" },
+        { jp: "電動油圧式鉄筋曲げ機", furigana: "（でんどうゆあつしきてっきんまげき）" },
+        { jp: "鉄筋カッター", furigana: "（てっきんかったー）" }
+      ],
+      answer: 2,
+      translation: "Máy cầm tay dùng điện và thủy lực để uốn thép cốt là gì?",
+      explanation: "電動油圧式鉄筋曲げ機 là máy uốn thép cầm tay kết hợp động cơ điện và hệ thống thủy lực, mạnh và chính xác hơn máy cơ học, tiện dụng mang đến tận vị trí thi công.",
+      tip: "🧠 Mẹo: 電動（でんどう）= điện, 油圧（ゆあつ）= thủy lực, 鉄筋（てっきん）= thép cốt, 曲げ（まげ）= uốn. Ghép lại = Máy uốn thép điện thủy lực!"
+    },
+    {
+      num: "第42問",
+      jp: "鉄筋の交差部分に差し込み、トリガーを引くだけで結束できる工具はどれか。",
+      furigana: "（てっきんのこうさぶぶんにさしこみ、とりがーをひくだけでけっそくできるこうぐはどれか。）",
+      choices: [
+        { jp: "スペーサー", furigana: "（すぺーさー）" },
+        { jp: "鉄筋ベンダー", furigana: "（てっきんべんだー）" },
+        { jp: "鉄筋カッター", furigana: "（てっきんかったー）" },
+        { jp: "鉄筋結束機", furigana: "（てっきんけっそくき）" }
+      ],
+      answer: 3,
+      translation: "Dụng cụ chỉ cần đưa vào chỗ giao cắt thép và bóp cò là buộc được ngay là gì?",
+      explanation: "鉄筋結束機 là máy buộc thép tự động (rebar tying machine). Chỉ cần đặt vào điểm giao cắt, bóp cò → máy quấn dây buộc tự động. Nhanh hơn buộc tay 10 lần!",
+      tip: "🧠 Mẹo: 結束（けっそく）= buộc chặt, 機（き）= máy. Máy BUỘc thép = 鉄筋結束機. Bóp cò là xong!"
+    },
+    {
+      num: "第43問",
+      jp: "加圧器に油圧力を伝えるために使う機器はどれか。",
+      furigana: "（かあつきにゆあつりょくをつたえるためにつかうききはどれか。）",
+      choices: [
+        { jp: "ラムシリンダー", furigana: "（らむしりんだー）" },
+        { jp: "バーナー", furigana: "（ばーなー）" },
+        { jp: "加圧ポンプ", furigana: "（かあつぽんぷ）" },
+        { jp: "電動レンチ", furigana: "（でんどうれんち）" }
+      ],
+      answer: 0,
+      translation: "Thiết bị nào truyền lực thủy lực đến bộ phận ép?",
+      explanation: "ラムシリンダー (ram cylinder) là xi-lanh thủy lực truyền lực từ bơm thủy lực đến đầu ép, tạo ra lực nén mạnh để ép nối thép (圧接).",
+      tip: "🧠 Mẹo: Ram = đầu ép, Cylinder = xi-lanh. ラムシリンダー = xi-lanh truyền lực ép thép!"
+    },
+    {
+      num: "第44問",
+      jp: "圧接部を加熱するために使用され、炎を出す部分を何というか。",
+      furigana: "（あっせつぶをかねつするためにしようされ、ほのおをだすぶぶんをなんというか。）",
+      choices: [
+        { jp: "加圧器", furigana: "（かあつき）" },
+        { jp: "圧接器", furigana: "（あっせつき）" },
+        { jp: "高圧ホース", furigana: "（こうあつほーす）" },
+        { jp: "バーナー", furigana: "（ばーなー）" }
+      ],
+      answer: 3,
+      translation: "Bộ phận phát ra lửa để nung nóng vị trí ép nối thép là gì?",
+      explanation: "バーナー là đầu đốt (burner) phun lửa nung nóng hai đầu thép đến nhiệt độ cần thiết trước khi ép (圧接). Nung đúng nhiệt độ mới đảm bảo mối nối chất lượng.",
+      tip: "🧠 Mẹo: Burner = lửa đốt. バーナー = đầu phun lửa nung thép trước khi ép nối. Không có lửa = không ép được!"
+    },
+    {
+      num: "第45問",
+      jp: "これは何の機械か。",
+      furigana: "（これはなんのきかいか。）",
+      image: "https://i.imgur.com/Zseavon.png",
+      choices: [
+        { jp: "トラクターショベル", furigana: "（とらくたーしょべる）" },
+        { jp: "スクレーパー", furigana: "（すくれーぱー）" },
+        { jp: "モーターグレーダー", furigana: "（もーたーぐれーだー）" }
+      ],
+      answer: 1,
+      translation: "Đây là máy gì?",
+      explanation: "Hình ảnh cho thấy スクレーパー – máy đa năng có thùng chứa hình bầu dục lớn ở giữa thân, lưỡi cắt phía dưới. Có thể đào, chứa, chở và rải đất chỉ một mình.",
+      tip: "🧠 Mẹo: Nhận dạng スクレーパー: thùng chứa to hình bầu dục ở giữa, lưỡi cắt dưới bụng. Khác với グレーダー có lưỡi dao nghiêng!"
+    },
+    {
+      num: "第46問",
+      jp: "圧接部の酸化を防ぎ、風雨の影響も受けにくくする高分子還元剤はどれか。",
+      furigana: "（あっせつぶのさんかをふせぎ、ふううのえいきょうもうけにくくするこうぶんしかんげんざいはどれか。）",
+      choices: [
+        { jp: "外観測定用器具", furigana: "（がいかんそくていようきぐ）" },
+        { jp: "PSリング", furigana: "（ぴーえすりんぐ）" },
+        { jp: "加圧器", furigana: "（かあつき）" },
+        { jp: "バーナー", furigana: "（ばーなー）" }
+      ],
+      answer: 1,
+      translation: "Chất polymer chống oxy hóa và chống mưa gió cho mối ép nối là gì?",
+      explanation: "PSリング là vòng polymer đặt vào vị trí ép nối thép, giải phóng chất khử oxy khi nung nóng → ngăn oxy hóa → mối nối đạt chất lượng ngay cả khi trời mưa gió.",
+      tip: "🧠 Mẹo: PS = Polymer Seal. PSリング = vòng seal polymer. Lắp trước khi ép = mối hàn sạch hơn!"
+    },
+    {
+      num: "第47問",
+      jp: "コンクリートパネルの略で、一般的に厚さ12mmの合板を使用する型枠材を、何というか。",
+      furigana: "（こんくりーとぱねるのりゃくで、いっぱんてきにあつさ12mmのごうばんをしようするかたわくざいを、なんというか。）",
+      choices: [
+        { jp: "トンボ端太", furigana: "（とんぼばた）" },
+        { jp: "端太角", furigana: "（ばたかく）" },
+        { jp: "せき板", furigana: "（せきいた）" },
+        { jp: "パイプサポート", furigana: "（ぱいぷさぽーと）" }
+      ],
+      answer: 2,
+      translation: "Tấm ván khuôn bê tông (コンパネ), thường dày 12mm, gọi là gì?",
+      explanation: "せき板 (コンパネ = コンクリートパネル) là tấm gỗ dán chuyên dụng dày 12mm dùng để tạo khuôn đổ bê tông. Bề mặt nhẵn để bê tông không dính vào.",
+      tip: "🧠 Mẹo: せき板 = コンパネ = Concrete Panel. Tấm ván khuôn dày 12mm. Nhớ con số này!"
+    },
+    {
+      num: "第48問",
+      jp: "ポンプ浚渫船は何か。",
+      furigana: "（ぽんぷしゅんせつせんはなにか。）",
+      image: "https://i.imgur.com/EgiPjcm.png",
+      choices: [
+        { jp: "土砂をつかみ取る機械を海底におろして、海底の土砂をつかみ取る作業船である", furigana: "（どしゃをつかみとるきかいをかいていにおろして、かいていのどしゃをつかみとるさぎょうせんである）" },
+        { jp: "土砂を削る機械を海底におろして、削った土砂と海の水をまとめて吸う", furigana: "（どしゃをけずるきかいをかいていにおろして、けずったどしゃとうみのみずをまとめてすう）" },
+        { jp: "重い構造物を吊り上げたり、運搬したり、掘ったり、杭を打ったりする", furigana: "（おもいこうぞうぶつをつりあげたり、うんぱんしたり、ほったり、くいをうったりする）" }
+      ],
+      answer: 1,
+      translation: "Tàu nạo vét dùng bơm (ポンプ浚渫船) là gì?",
+      explanation: "ポンプ浚渫船 hạ đầu cắt quay (カッターヘッド) xuống đáy biển, cắt và phá bùn đáy, sau đó bơm hỗn hợp bùn + nước biển lên tàu qua ống hút. Hiệu quả với bùn mềm.",
+      tip: "🧠 Mẹo: ポンプ = bơm. Tàu nạo vét = cắt đáy biển rồi BƠM HÚT lên. Không phải kéo gàu!"
+    },
+    {
+      num: "第49問",
+      jp: "トラックアジテータから生コンを受け取る部分で、異物混入防止のスクリーンが付いている部分を、何というか。",
+      furigana: "（とらっくあじてーたからなまこんをうけとるぶぶんで、いぶつこんにゅうぼうしのすくりーんがついているぶぶんを、なんというか。）",
+      choices: [
+        { jp: "ホッパ", furigana: "（ほっぱ）" },
+        { jp: "ブーム", furigana: "（ぶーむ）" },
+        { jp: "アウトリガ", furigana: "（あうとりが）" },
+        { jp: "スラブ", furigana: "（すらぶ）" }
+      ],
+      answer: 0,
+      translation: "Bộ phận nhận bê tông tươi từ xe trộn, có lưới chắn dị vật là gì?",
+      explanation: "ホッパ (hopper / phễu) là bộ phận tiếp nhận bê tông tươi (生コン) từ xe trộn bê tông. Có lưới chắn (スクリーン) để lọc ra các vật lạ trước khi đưa vào bơm.",
+      tip: "🧠 Mẹo: Hopper = phễu chứa. ホッパ = phễu nhận bê tông có lưới lọc ở máy bơm bê tông!"
+    },
+    {
+      num: "第50問",
+      jp: "エンジンから各部に動力を伝える装置で、ポンプ動作やブーム操作に使われるものを、何というか。",
+      furigana: "（えんじんからかくぶにどうりょくをつたえるそうちで、ぽんぷどうさやぶーむそうさにつかわれるものを、なんというか。）",
+      choices: [
+        { jp: "油圧回路", furigana: "（ゆあつかいろ）" },
+        { jp: "レベルセンサ装置", furigana: "（れべるせんさそうち）" },
+        { jp: "PTO", furigana: "（ぴーてぃーおー）" },
+        { jp: "自動停止装置", furigana: "（じどうていしそうち）" }
+      ],
+      answer: 2,
+      translation: "Hệ thống truyền động lực từ động cơ đến các bộ phận như bơm và cần bơm là gì?",
+      explanation: "PTO (Power Take-Off) là hệ thống lấy lực từ động cơ xe để cấp cho các thiết bị phụ như bơm thủy lực, cần bơm bê tông. Khi bật PTO, động cơ vừa chạy xe vừa cấp lực cho thiết bị.",
+      tip: "🧠 Mẹo: PTO = Power Take-Off = Lấy lực ra. Động cơ → PTO → Bơm/Cần. Nhớ viết tắt này!"
+    },
+    {
+      num: "第51問",
+      jp: "以下の写真の部材はどんな部材か。",
+      furigana: "（いかのしゃしんのぶざいはどんなぶざいか。）",
+      image: "https://i.imgur.com/avlit2K.png",
+      choices: [
+        { jp: "足場板の外側に取り付けられる部材", furigana: "（あしばいたのそとがわにとりつけられるぶざい）" },
+        { jp: "足場板を下から支えるための部材", furigana: "（あしばいたをしたからささえるためのぶざい）" },
+        { jp: "防音のため", furigana: "（ぼうおんのため）" }
+      ],
+      answer: 0,
+      translation: "Bộ phận trong ảnh là gì?",
+      explanation: "Ảnh cho thấy 巾木 (tấm chắn chân) – tấm kim loại mỏng lắp ở mép ngoài sàn giàn giáo để ngăn vật dụng rơi xuống phía dưới, bảo vệ người và thiết bị bên dưới.",
+      tip: "🧠 Mẹo: Nhận dạng 巾木: tấm mỏng dọc ở MÉP ngoài sàn giàn giáo. Ngăn rơi xuống!"
+    },
+    {
+      num: "第52問",
+      jp: "生コンの品質を確認するために行うスランプ試験に使う型枠を、何というか。",
+      furigana: "（なまこんのひんしつをかくにんするためにおこなうすらんぷしけんにつかうかたわくを、なんというか。）",
+      choices: [
+        { jp: "ホッパ", furigana: "（ほっぱ）" },
+        { jp: "スランプコーン", furigana: "（すらんぷこーん）" },
+        { jp: "混和剤", furigana: "（こんわざい）" },
+        { jp: "輸送管", furigana: "（ゆそうかん）" }
+      ],
+      answer: 1,
+      translation: "Khuôn dùng trong thử nghiệm độ sụt (slump test) của bê tông tươi là gì?",
+      explanation: "スランプコーン là ống hình nón cụt (cao 30cm) đổ đầy bê tông rồi nhấc lên. Bê tông sẽ sụt xuống – đo độ sụt (slump) để kiểm tra tính lưu động của bê tông.",
+      tip: "🧠 Mẹo: Slump = độ sụt, Cone = hình nón. スランプコーン = khuôn hình nón đo độ chảy bê tông!"
+    },
+    {
+      num: "第53問",
+      jp: "これは何か。",
+      furigana: "（これはなにか。）",
+      image: "https://i.imgur.com/eoX6vc7.png",
+      choices: [
+        { jp: "ケーソン", furigana: "（けーそん）" },
+        { jp: "コンクリートブロック", furigana: "（こんくりーとぶろっく）" },
+        { jp: "ソナー", furigana: "（そなー）" }
+      ],
+      answer: 0,
+      translation: "Vật thể trong ảnh là gì?",
+      explanation: "ケーソン (caisson) là hộp bê tông lớn rỗng được chế tạo trên bờ, rồi lai dắt ra biển và đánh chìm xuống đáy để làm trụ đê chắn sóng hoặc nền móng công trình biển.",
+      tip: "🧠 Mẹo: Caisson = hộp bê tông khổng lồ rỗng. ケーソン = đánh chìm xuống đáy biển làm nền móng!"
+    },
+    {
+      num: "第54問",
+      jp: "塗装前に、こびりついた塗料やサビなどを削り取るために使う道具を、何というか。",
+      furigana: "（とそうまえに、こびりついたとりょうやさびなどをけずりとるためにつかうどうぐを、なんというか。）",
+      choices: [
+        { jp: "ウールローラー", furigana: "（うーるろーらー）" },
+        { jp: "金ベラ", furigana: "（かなべら）" },
+        { jp: "スクレーパー", furigana: "（すくれーぱー）" },
+        { jp: "定盤", furigana: "（じょうばん）" }
+      ],
+      answer: 2,
+      translation: "Dụng cụ cạo sơn cũ, rỉ sét trước khi sơn mới là gì?",
+      explanation: "スクレーパー là dụng cụ có lưỡi phẳng sắc dùng để cạo sạch lớp sơn cũ bám chặt, rỉ sét (サビ) hay bùn khô trước khi tiến hành sơn lại bề mặt.",
+      tip: "🧠 Mẹo: Scraper = cào/cạo. スクレーパー = dụng cụ CẠO. Cạo sơn cũ, cạo rỉ trước khi sơn mới!"
+    },
+    {
+      num: "第55問",
+      jp: "生け垣や低い庭木の枝や葉を切って、形を整えるために使うはさみを、何というか。",
+      furigana: "（いけがきやひくいにわきのえだやはをきって、かたちをととのえるためにつかうはさみを、なんというか。）",
+      choices: [
+        { jp: "木ばさみ", furigana: "（きばさみ）" },
+        { jp: "剪定ばさみ", furigana: "（せんていばさみ）" },
+        { jp: "刈り込みばさみ", furigana: "（かりこみばさみ）" },
+        { jp: "剪定ノコギリ", furigana: "（せんていのこぎり）" }
+      ],
+      answer: 2,
+      translation: "Kéo dùng để tỉa và tạo dáng hàng rào cây hoặc cây thấp là gì?",
+      explanation: "刈り込みばさみ là kéo hai lưỡi dài dùng để cắt tỉa đều và tạo hình cho hàng rào cây (生け垣) hoặc cây bụi thấp. Khác với 剪定ばさみ dùng cho từng cành riêng lẻ.",
+      tip: "🧠 Mẹo: 刈り込み（かりこみ）= cắt gọt tạo hình. Kéo cắt HÀNG RÀO = 刈り込みばさみ. Lưỡi dài, cắt diện rộng!"
+    },
+    {
+      num: "第56問",
+      jp: "剪定ばさみでは切れない太い枝を切るために使う道具を、何というか。",
+      furigana: "（せんていばさみではきれないふといえだをきるためにつかうどうぐを、なんというか。）",
+      choices: [
+        { jp: "木ばさみ", furigana: "（きばさみ）" },
+        { jp: "ヘッジトリマー", furigana: "（へっじとりまー）" },
+        { jp: "チェーンソー", furigana: "（ちぇーんそー）" },
+        { jp: "剪定ノコギリ", furigana: "（せんていのこぎり）" }
+      ],
+      answer: 3,
+      translation: "Dụng cụ dùng để cắt cành cây to mà kéo tỉa không cắt được là gì?",
+      explanation: "剪定ノコギリ là cưa tay chuyên dụng cho tỉa cây. Lưỡi cưa mỏng, cắt được cành to mà kéo tỉa thông thường không xử lý được, nhưng ít nguy hiểm hơn cưa máy.",
+      tip: "🧠 Mẹo: 剪定（せんてい）= tỉa cây, ノコギリ = cưa. Kéo tỉa không đủ lực → dùng CƯA TAY tỉa cây!"
+    },
+    {
+      num: "第57問",
+      jp: "竹を縦に割ったり、そいだりするために使われる道具はどれか。",
+      furigana: "（たけをたてにわったり、そいだりするためにつかわれるどうぐはどれか。）",
+      choices: [
+        { jp: "このきり", furigana: "（このきり）" },
+        { jp: "くり針", furigana: "（くりばり）" },
+        { jp: "竹わり", furigana: "（たけわり）" },
+        { jp: "つき棒", furigana: "（つきぼう）" }
+      ],
+      answer: 2,
+      translation: "Dụng cụ dùng để chẻ tre theo chiều dọc là gì?",
+      explanation: "竹わり là dao chuyên dụng để chẻ tre theo chiều dọc, tạo ra các thanh tre mỏng dùng trong làm hàng rào, kết cấu tre truyền thống trong cảnh quan Nhật Bản.",
+      tip: "🧠 Mẹo: 竹（たけ）= tre, わり = chẻ. 竹わり = dụng cụ CHẺ TRE. Đơn giản, dễ nhớ!"
+    },
+    {
+      num: "第58問",
+      jp: "下の写真の道具について正しいものを選びなさい。",
+      furigana: "（したのしゃしんのどうぐについてただしいものをえらびなさい。）",
+      image: "https://i.imgur.com/uTNTYGg.png",
+      choices: [
+        { jp: "足場の作業床になる", furigana: "（あしばのさぎょうゆかになる）" },
+        { jp: "防音のためにあしば足場に取り付けるパネルである", furigana: "（ぼうおんのためにあしばにとりつけるぱねるである）" },
+        { jp: "足場板の外側に取り付けられる板材", furigana: "（あしばいたのそとがわにとりつけられるいたざい）" }
+      ],
+      answer: 0,
+      translation: "Dụng cụ trong ảnh là gì?",
+      explanation: "Ảnh cho thấy tấm sàn giàn giáo (布板/足場板) – tấm phẳng dùng làm sàn làm việc cho công nhân trên giàn giáo. Là bề mặt công nhân đứng và di chuyển khi làm việc trên cao.",
+      tip: "🧠 Mẹo: Tấm phẳng rộng trên giàn giáo = nơi đứng làm việc = 作業床（さぎょうゆか）. Tấm sàn giàn giáo!"
+    },
+    {
+      num: "第59問",
+      jp: "ビットを取り替えることで、ねじ締めや穴あけに使える電動工具はどれか。",
+      furigana: "（びっとをとりかえることで、ねじしめやあなあけにつかえるでんどうこうぐはどれか。）",
+      choices: [
+        { jp: "ハンマドリル", furigana: "（はんまどりる）" },
+        { jp: "インパクトドライバー", furigana: "（いんぱくとどらいばー）" },
+        { jp: "ドリルドライバー", furigana: "（どりるどらいばー）" },
+        { jp: "丸ノコ", furigana: "（まるのこ）" }
+      ],
+      answer: 2,
+      translation: "Dụng cụ điện có thể thay đầu (bit) để dùng cho cả vặn vít lẫn khoan lỗ là gì?",
+      explanation: "ドリルドライバー là máy khoan vặn vít đa năng: thay đầu bit khoan → khoan lỗ; thay đầu vít → vặn vít. Lực vừa phải, phù hợp công việc cơ bản hằng ngày.",
+      tip: "🧠 Mẹo: Drill + Driver = khoan + vặn. ドリルドライバー = VỪA khoan VỪA vặn vít. Thay bit là được!"
+    },
+    {
+      num: "第60問",
+      jp: "ネジを打撃力で締め付ける電動工具はどれか。",
+      furigana: "（ねじをだげきりょくでしめつけるでんどうこうぐはどれか。）",
+      choices: [
+        { jp: "ドリルドライバー", furigana: "（どりるどらいばー）" },
+        { jp: "サンダー", furigana: "（さんだー）" },
+        { jp: "インパクトドライバー", furigana: "（いんぱくとどらいばー）" },
+        { jp: "グラインダー", furigana: "（ぐらいんだー）" }
+      ],
+      answer: 2,
+      translation: "Dụng cụ điện dùng lực đập để siết vít là gì?",
+      explanation: "インパクトドライバー có cơ chế đập va (impact) tạo lực xoắn cao, giúp siết vít/bu lông cứng dễ dàng. Mạnh hơn ドリルドライバー nhiều, dùng cho vật liệu cứng.",
+      tip: "🧠 Mẹo: Impact = đập va. インパクトドライバー = vặn vít bằng LỰC ĐẬP. Mạnh hơn khoan bình thường!"
+    }
+  ]
+},
+{
+  title: "Đề 4",
+  titleJP: "第４回",
+  topic: "Dụng cụ đo lường & Thiết bị xây dựng",
+  questions: [
+    {
+      num: "第61問",
+      jp: "サンドペーパーを振動させて、材料の表面を磨く電動工具はどれか。",
+      furigana: "（さんどぺーぱーをしんどうさせて、ざいりょうのひょうめんをみがくでんどうこうぐはどれか。）",
+      choices: [
+        { jp: "サンダー", furigana: "（さんだー）" },
+        { jp: "インパクトドライバー", furigana: "（いんぱくとどらいばー）" },
+        { jp: "丸ノコ", furigana: "（まるのこ）" },
+        { jp: "グラインダー", furigana: "（ぐらいんだー）" }
+      ],
+      answer: 0,
+      translation: "Dụng cụ điện dùng rung giấy nhám để mài bóng bề mặt vật liệu là gì?",
+      explanation: "サンダー (sander) dùng chuyển động rung hoặc quỹ đạo để di chuyển giấy nhám trên bề mặt, mài nhẵn bóng gỗ, kim loại. Có loại quỹ đạo (オービタル) và loại băng (ベルト).",
+      tip: "🧠 Mẹo: Sander = máy chà nhám. サンダー = rung giấy nhám mài bề mặt. Khác với グラインダー dùng đĩa mài cứng!"
+    },
+    {
+      num: "第62問",
+      jp: "材料をまっすぐに切るための電動工具で、使い方によっては重大な事故につながるものはどれか。",
+      furigana: "（ざいりょうをまっすぐにきるためのでんどうこうぐで、つかいかたによってはじゅうだいなじこにつながるものはどれか。）",
+      choices: [
+        { jp: "サンダー", furigana: "（さんだー）" },
+        { jp: "丸ノコ", furigana: "（まるのこ）" },
+        { jp: "電動カッター", furigana: "（でんどうかったー）" },
+        { jp: "ベンダー", furigana: "（べんだー）" }
+      ],
+      answer: 1,
+      translation: "Dụng cụ điện cắt vật liệu thẳng nhưng có thể gây tai nạn nghiêm trọng nếu dùng sai là gì?",
+      explanation: "丸ノコ (cưa đĩa) rất nguy hiểm: nếu lưỡi cưa bị kẹt có thể xảy ra hiện tượng kickback (bật ngược) khiến cưa bật vào người. Phải kiểm tra an toàn kỹ trước khi dùng.",
+      tip: "🧠 Mẹo: 丸ノコ = cưa đĩa. Nguy hiểm KICKBACK = cưa bật ngược. Luôn đứng sang bên, không đứng sau lưỡi cưa!"
+    },
+    {
+      num: "第63問",
+      jp: "以下の写真は何か。",
+      furigana: "（いかのしゃしんはなにか。）",
+      image: "https://i.imgur.com/jy3oUWg.png",
+      choices: [
+        { jp: "シノ", furigana: "（しの）" },
+        { jp: "ウィンチ", furigana: "（うぃんち）" },
+        { jp: "安全ブロック", furigana: "（あんぜんぶろっく）" }
+      ],
+      answer: 2,
+      translation: "Vật trong ảnh là gì?",
+      explanation: "安全ブロック (safety block / self-retracting lifeline) là thiết bị an toàn tự động thu dây khi người di chuyển bình thường, nhưng khóa ngay lập tức khi phát hiện rơi ngã. Bắt buộc dùng khi làm việc trên cao.",
+      tip: "🧠 Mẹo: 安全（あんぜん）= an toàn, ブロック = khóa chặn. Tự động KHÓA khi ngã = 安全ブロック!"
+    },
+    {
+      num: "第64問",
+      jp: "金属管や軽量鉄骨を切断するための砥石を高速回転させる工具はどれか。",
+      furigana: "（きんぞくかんやけいりょうてっこつをせつだんするためのといしをこうそくかいてんさせるこうぐはどれか。）",
+      choices: [
+        { jp: "高速切断機", furigana: "（こうそくせつだんき）" },
+        { jp: "チップソー切断機", furigana: "（ちっぷそーせつだんき）" },
+        { jp: "レシプロソー", furigana: "（れしぷろそー）" },
+        { jp: "サンダー", furigana: "（さんだー）" }
+      ],
+      answer: 0,
+      translation: "Dụng cụ quay đá mài tốc độ cao để cắt ống kim loại và thép nhẹ là gì?",
+      explanation: "高速切断機 (máy cắt tốc độ cao) dùng đĩa đá mài mỏng quay rất nhanh để cắt ống kim loại, thép góc, thép hộp... Chú ý bắn tia lửa và mảnh vỡ khi cắt.",
+      tip: "🧠 Mẹo: 高速（こうそく）= tốc độ cao. 切断機（せつだんき）= máy cắt. Máy cắt KIM LOẠI tốc độ cao!"
+    },
+    {
+      num: "第65問",
+      jp: "前後に動く細長いブレードを使って材料を切断する工具はどれか。",
+      furigana: "（ぜんごにうごくほそながいぶれーどをつかってざいりょうをせつだんするこうぐはどれか。）",
+      choices: [
+        { jp: "レシプロソー", furigana: "（れしぷろそー）" },
+        { jp: "丸ノコ", furigana: "（まるのこ）" },
+        { jp: "グラインダー", furigana: "（ぐらいんだー）" },
+        { jp: "電動ドリル", furigana: "（でんどうどりる）" }
+      ],
+      answer: 0,
+      translation: "Dụng cụ dùng lưỡi mỏng dài chuyển động tới lui để cắt vật liệu là gì?",
+      explanation: "レシプロソー (reciprocating saw) có lưỡi cưa mỏng dài chuyển động tới lui, cắt được ống, gỗ, kim loại, thậm chí cắt trong không gian chật hẹp. Rất linh hoạt.",
+      tip: "🧠 Mẹo: Reciprocate = chuyển động tới lui. レシプロソー = lưỡi cưa TỚI LUI. Cắt được cả kim loại lẫn gỗ!"
+    },
+    {
+      num: "第66問",
+      jp: "空気の圧力を使って釘を打ち込む電動工具はどれか。",
+      furigana: "（くうきのあつりょくをつかってくぎをうちこむでんどうこうぐはどれか。）",
+      choices: [
+        { jp: "電動ドライバー", furigana: "（でんどうどらいばー）" },
+        { jp: "釘打ち機", furigana: "（くぎうちき）" },
+        { jp: "レシプロソー", furigana: "（れしぷろそー）" },
+        { jp: "グラインダー", furigana: "（ぐらいんだー）" }
+      ],
+      answer: 1,
+      translation: "Dụng cụ dùng áp suất khí nén để bắn đinh vào vật liệu là gì?",
+      explanation: "釘打ち機 (súng bắn đinh / nail gun) dùng khí nén từ máy nén khí để bắn đinh vào gỗ hoặc bê tông với lực lớn và tốc độ nhanh. Phổ biến trong làm ván khuôn và mộc.",
+      tip: "🧠 Mẹo: 釘（くぎ）= đinh, 打ち（うち）= đóng/bắn. 釘打ち機 = SÚNG BẮN ĐINH bằng khí nén!"
+    },
+    {
+      num: "第67問",
+      jp: "土やアスファルトを平らにならすために使う道具はどれか。",
+      furigana: "（つちやあすふぁるとをたいらにならすためにつかうどうぐはどれか。）",
+      choices: [
+        { jp: "ジョレン", furigana: "（じょれん）" },
+        { jp: "タンパー", furigana: "（たんぱー）" },
+        { jp: "レーキ", furigana: "（れーき）" },
+        { jp: "たこ", furigana: "（たこ）" }
+      ],
+      answer: 2,
+      translation: "Dụng cụ dùng để san phẳng đất hoặc nhựa đường là gì?",
+      explanation: "レーキ là dụng cụ có nhiều răng hoặc lưỡi phẳng gắn trên cán dài. Loại răng để san bằng đất đá, loại phẳng để gạt phẳng nhựa đường. Dùng nhiều trong làm đường và sân vườn.",
+      tip: "🧠 Mẹo: Rake = cào/gạt. レーキ = dụng cụ GẠT PHẲNG. Có răng gạt đất, có lưỡi phẳng gạt nhựa!"
+    },
+    {
+      num: "第68問",
+      jp: "アスファルトなどを柄のついた板で突いて締め固める道具はどれか。",
+      furigana: "（あすふぁるとなどをえのついたいたでついてしめかためるどうぐはどれか。）",
+      choices: [
+        { jp: "ランマ", furigana: "（らんま）" },
+        { jp: "たこ", furigana: "（たこ）" },
+        { jp: "タンパー", furigana: "（たんぱー）" },
+        { jp: "ジョレン", furigana: "（じょれん）" }
+      ],
+      answer: 2,
+      translation: "Dụng cụ có cán dài gắn tấm phẳng ở đầu để nện chặt nhựa đường là gì?",
+      explanation: "タンパー là dụng cụ thủ công gồm tấm kim loại phẳng gắn vào cán dài, dùng để nện và nén chặt nhựa đường hoặc đất ở những chỗ chật hẹp không vào được bằng máy.",
+      tip: "🧠 Mẹo: Tamper = nén chặt thủ công. タンパー = tấm kim loại + cán, nện thủ công. Dùng khi máy không vào được!"
+    },
+    {
+      num: "第69問",
+      jp: "エンジンと衝撃盤を使って地面を強く締め固める機械はどれか。",
+      furigana: "（えんじんとしょうげきばんをつかってじめんをつよくしめかためるきかいはどれか。）",
+      choices: [
+        { jp: "バイブレータ", furigana: "（ばいぶれーた）" },
+        { jp: "バイブロコンパクタ", furigana: "（ばいぶろこんぱくた）" },
+        { jp: "ランマ", furigana: "（らんま）" },
+        { jp: "タンパー", furigana: "（たんぱー）" }
+      ],
+      answer: 2,
+      translation: "Máy dùng động cơ và tấm đập để nén chặt mặt đất mạnh mẽ là gì?",
+      explanation: "ランマ (rammer) dùng động cơ để bật đế đập nhanh lên xuống, tạo lực nén mạnh nén chặt đất. Hiệu quả cao với đất dính và mặt cứng, thường dùng lấp rãnh cáp/ống.",
+      tip: "🧠 Mẹo: Rammer = đầm nện. ランマ = máy đầm NỆN MẠNH bằng lực đập. Dùng nén đất lấp rãnh!"
+    },
+    {
+      num: "第70問",
+      jp: "コンクリート打設のとき、気泡を除去し密度を上げるために使う機械はどれか。",
+      furigana: "（こんくりーとだせつのとき、きほうをじょきょしみつどをあげるためにつかうきかいはどれか。）",
+      choices: [
+        { jp: "プレートコンパクタ", furigana: "（ぷれーとこんぱくた）" },
+        { jp: "ランマ", furigana: "（らんま）" },
+        { jp: "バイブレータ", furigana: "（ばいぶれーた）" },
+        { jp: "ジョレン", furigana: "（じょれん）" }
+      ],
+      answer: 2,
+      translation: "Máy nào dùng để loại bọt khí và tăng độ đặc khi đổ bê tông?",
+      explanation: "バイブレータ (máy rung bê tông) đưa đầu rung vào bê tông vừa đổ, rung động đẩy bọt khí ra ngoài và làm bê tông chảy lấp đầy khuôn đồng đều, tăng độ đặc chắc.",
+      tip: "🧠 Mẹo: Vibrator = máy rung. バイブレータ = máy rung BÊ TÔNG, đuổi bọt khí ra. PHẢI dùng khi đổ bê tông cột, tường!"
+    },
+    {
+      num: "第71問",
+      jp: "材料の表面に長い直線を墨で付けるために使う道具はどれか。",
+      furigana: "（ざいりょうのひょうめんにながいちょくせんをすみでつけるためにつかうどうぐはどれか。）",
+      choices: [
+        { jp: "マーカーペン", furigana: "（まーかーぺん）" },
+        { jp: "ポンチ", furigana: "（ぽんち）" },
+        { jp: "墨つぼ", furigana: "（すみつぼ）" },
+        { jp: "スケール", furigana: "（すけーる）" }
+      ],
+      answer: 2,
+      translation: "Dụng cụ dùng để kẻ đường thẳng dài trên bề mặt vật liệu bằng mực là gì?",
+      explanation: "墨つぼ (hộp mực kẻ đường) chứa mực (墨) và sợi dây mỏng. Kéo dây ra, dính mực, bật dây lên bề mặt → tạo đường thẳng dài chính xác. Thiết bị truyền thống không thể thiếu trong mộc.",
+      tip: "🧠 Mẹo: 墨（すみ）= mực đen truyền thống. つぼ = hộp/bình. Bật dây mực = kẻ đường thẳng. Truyền thống Nhật Bản!"
+    },
+    {
+      num: "第72問",
+      jp: "壁や床などにレーザーで水平・垂直の基準線を出す装置はどれか。",
+      furigana: "（かべやゆかなどにれーざーですいへい・すいちょくのきじゅんせんをだすそうちはどれか。）",
+      choices: [
+        { jp: "トランシット", furigana: "（とらんしっと）" },
+        { jp: "チョークライン", furigana: "（ちょーくらいん）" },
+        { jp: "レベル", furigana: "（れべる）" },
+        { jp: "レーザー墨出し器", furigana: "（れーざーすみだしき）" }
+      ],
+      answer: 3,
+      translation: "Thiết bị bắn tia laser tạo đường chuẩn ngang và dọc trên tường, sàn là gì?",
+      explanation: "レーザー墨出し器 bắn tia laser tự động căn chỉnh ngang/dọc lên tường, sàn, trần – thay thế dây mực truyền thống. Nhanh, chính xác, dùng trong lắp đặt nội thất và thi công hoàn thiện.",
+      tip: "🧠 Mẹo: レーザー墨出し器 = máy đánh dấu bằng LASER. Bắn tia thẳng = chuẩn nhanh, không cần dây mực!"
+    },
+    {
+      num: "第73問",
+      jp: "鉄筋の位置や間隔を記入するために使う建築用のペンはどれか。",
+      furigana: "（てっきんのいちやかんかくをきにゅうするためにつかうけんちくようのぺんはどれか。）",
+      choices: [
+        { jp: "ポンチ", furigana: "（ぽんち）" },
+        { jp: "マーカーペン", furigana: "（まーかーぺん）" },
+        { jp: "墨さし", furigana: "（すみさし）" },
+        { jp: "チョークライン", furigana: "（ちょーくらいん）" }
+      ],
+      answer: 1,
+      translation: "Bút chuyên dùng để đánh dấu vị trí và khoảng cách thép cốt trong xây dựng là gì?",
+      explanation: "マーカーペン là bút dầu không phai, viết được lên thép, bê tông, gỗ. Dùng để đánh dấu vị trí thép cốt (鉄筋の位置) và khoảng cách (間隔) cho công nhân biết lắp đặt.",
+      tip: "🧠 Mẹo: Marker pen = bút đánh dấu. マーカーペン = bút dầu ĐÁNH DẤU thép. Không phai kể cả khi ẩm ướt!"
+    },
+    {
+      num: "第74問",
+      jp: "作業で必要な高さを出すために使う測量機器で、三脚に固定して使い、内部に気泡管があるのはどれか。",
+      furigana: "（さぎょうでひつようなたかさをだすためにつかうそくりょうきき、さんきゃくにこていしてつかい、ないぶにきほうかんがあるのはどれか。）",
+      choices: [
+        { jp: "レーザーレベル", furigana: "（れーざーれべる）" },
+        { jp: "レベル", furigana: "（れべる）" },
+        { jp: "トータルステーション", furigana: "（とーたるすてーしょん）" },
+        { jp: "墨つぼ", furigana: "（すみつぼ）" }
+      ],
+      answer: 1,
+      translation: "Máy đo cao độ đặt trên chân ba, có ống bọt khí bên trong là gì?",
+      explanation: "レベル (máy thủy bình quang học) đặt trên chân ba, dùng ống bọt khí (気泡管) để căn nằm ngang chính xác, sau đó ngắm qua kính vào mia để xác định cao độ địa hình.",
+      tip: "🧠 Mẹo: レベル = Level = máy thủy bình. Có ống bọt khí để CĂN NGANG chính xác. Đặt trên chân 3 = đo cao độ!"
+    },
+    {
+      num: "第75問",
+      jp: "柱などの垂直を確認するために、糸とおもりを使って測る道具はどれか。",
+      furigana: "（はしらなどのすいちょくをかくにんするために、いとをおもりをつかってはかるどうぐはどれか。）",
+      choices: [
+        { jp: "下げ振り", furigana: "（さげぶり）" },
+        { jp: "レベル", furigana: "（れべる）" },
+        { jp: "コンベックス", furigana: "（こんべっくす）" },
+        { jp: "スランプ検尺", furigana: "（すらんぷけんじゃく）" }
+      ],
+      answer: 0,
+      translation: "Dụng cụ dùng dây và quả nặng để kiểm tra độ thẳng đứng của cột là gì?",
+      explanation: "下げ振り (quả dọi) là dụng cụ đơn giản: treo quả nặng bằng dây thẳng → trọng lực kéo xuống thẳng đứng chính xác. Kiểm tra cột, tường có vuông góc với mặt đất không.",
+      tip: "🧠 Mẹo: 下げ（さげ）= thả xuống, 振り（ぶり）= lắc. Quả dọi THẢ XUỐNG = kiểm tra THẲNG ĐỨNG. Đơn giản nhất!"
+    },
+    {
+      num: "第76問",
+      jp: "直角を出したり、長さを測ることができるステンレス製の定規はどれか。",
+      furigana: "（ちょっかくをだしたり、ながさをはかることができるすてんれすせいのじょうぎはどれか。）",
+      choices: [
+        { jp: "定規", furigana: "（じょうぎ）" },
+        { jp: "コンベックス", furigana: "（こんべっくす）" },
+        { jp: "差し金", furigana: "（さしがね）" },
+        { jp: "スランプ検尺", furigana: "（すらんぷけんじゃく）" }
+      ],
+      answer: 2,
+      translation: "Thước inox hình chữ L dùng để đo góc vuông và chiều dài là gì?",
+      explanation: "差し金 (thước thợ) là thước chữ L bằng inox, dùng để đo độ dài và kiểm tra góc 90° trong mộc và xây dựng. Cũng có thể dùng vẽ đường cong và tính toán.",
+      tip: "🧠 Mẹo: 差し金（さしがね）= thước chữ L của thợ xây/mộc. Inox, đo dài + kiểm tra 90°. Thiết yếu với mộc thủ công!"
+    },
+    {
+      num: "第77問",
+      jp: "スランプ試験のとき、生コンの高さの変化を測るために使う器具はどれか。",
+      furigana: "（すらんぷしけんのとき、なまこんのたかさのへんかをはかるためにつかうきぐはどれか。）",
+      choices: [
+        { jp: "スランプ検尺", furigana: "（すらんぷけんじゃく）" },
+        { jp: "コンベックス", furigana: "（こんべっくす）" },
+        { jp: "チョークライン", furigana: "（ちょーくらいん）" },
+        { jp: "定規", furigana: "（じょうぎ）" }
+      ],
+      answer: 0,
+      translation: "Dụng cụ đo độ sụt của bê tông trong bài thử slump là gì?",
+      explanation: "スランプ検尺 là thước kim loại chuyên dụng đặt trên コーン sau khi nhấc lên, đo chính xác mức sụt của bê tông (từ 0–30cm). Là dụng cụ tiêu chuẩn trong kiểm tra chất lượng bê tông.",
+      tip: "🧠 Mẹo: スランプ = độ sụt, 検尺（けんじゃく）= thước đo kiểm. Thước đo ĐỘ SỤT bê tông = スランプ検尺!"
+    },
+    {
+      num: "第78問",
+      jp: "金属や木材などを切断するために、たくさんの刃のついた板でできた道具はどれか。",
+      furigana: "（きんぞくやもくざいなどをせつだんするために、たくさんのはのついたいたでできたどうぐはどれか。）",
+      choices: [
+        { jp: "くい切り", furigana: "（くいきり）" },
+        { jp: "カッターナイフ", furigana: "（かったーないふ）" },
+        { jp: "のこぎり", furigana: "（のこぎり）" },
+        { jp: "たがね", furigana: "（たがね）" }
+      ],
+      answer: 2,
+      translation: "Dụng cụ có nhiều răng cưa dùng để cắt gỗ, kim loại là gì?",
+      explanation: "のこぎり (cưa) có lưỡi với nhiều răng nhỏ (刃) để cắt gỗ, kim loại, ống... Có nhiều loại: cưa dọc thớ, cưa ngang thớ, cưa kim loại, mỗi loại có số răng và góc khác nhau.",
+      tip: "🧠 Mẹo: のこぎり = cưa tay. Nhiều răng nhỏ trên lưỡi = cưa. Phân biệt với たがね = đục, カッター = dao!"
+    },
+    {
+      num: "第79問",
+      jp: "叩く部分がゴムでできていて、材料を傷つけにくく、型枠作業などに使われるハンマーはどれか。",
+      furigana: "（たたくぶぶんがごむでできていて、ざいりょうをきずつけにくく、かたわくさぎょうなどにつかわれるはんまーはどれか。）",
+      choices: [
+        { jp: "金づち", furigana: "（かなづち）" },
+        { jp: "ゴムハンマー", furigana: "（ごむはんまー）" },
+        { jp: "木づち", furigana: "（きづち）" },
+        { jp: "かけや", furigana: "（かけや）" }
+      ],
+      answer: 1,
+      translation: "Búa có đầu cao su, không làm trầy vật liệu, dùng trong thi công ván khuôn là gì?",
+      explanation: "ゴムハンマー (búa cao su) có đầu bằng cao su mềm, tạo lực đóng mà không để lại vết trầy. Dùng khi cần gõ vào ván khuôn (型枠), gạch ốp lát, hoặc kết nối các chi tiết tinh tế.",
+      tip: "🧠 Mẹo: ゴム = cao su. ゴムハンマー = búa ĐẦU CAO SU. Không trầy = dùng cho ván khuôn và vật liệu tinh tế!"
+    },
+    {
+      num: "第80問",
+      jp: "叩く部分が木でできていて、金づちよりも打つ力は弱いが材料を傷つけにくいハンマーはどれか。",
+      furigana: "（たたくぶぶんがきでできていて、かなづちよりもうつちからはよわいがざいりょうをきずつけにくいはんまーはどれか。）",
+      choices: [
+        { jp: "木づち", furigana: "（きづち）" },
+        { jp: "ゴムハンマー", furigana: "（ごむはんまー）" },
+        { jp: "かけや", furigana: "（かけや）" },
+        { jp: "くい切り", furigana: "（くいきり）" }
+      ],
+      answer: 0,
+      translation: "Búa có đầu bằng gỗ, lực đóng yếu hơn búa sắt nhưng ít làm trầy vật liệu là gì?",
+      explanation: "木づち (búa gỗ) có đầu bằng gỗ cứng, nhẹ hơn và ít lực hơn búa sắt, nhưng không để lại vết kim loại trên bề mặt. Dùng trong mộc truyền thống và lắp ghép đồ gỗ.",
+      tip: "🧠 Mẹo: 木（き）= gỗ, づち = búa. 木づち = búa ĐẦU GỖ. Nhẹ nhàng, không trầy. Dùng trong mộc truyền thống!"
+    }
+  ]
+}
+];
+
+// =============================================
+// STATE
+// =============================================
+let currentExam = null;
+let currentQ = 0;
+let answers = [];
+let timerInterval = null;
+let secondsLeft = 2400;
+let examStartTime = null;
+
+// =============================================
+// BUILD HOME
+// =============================================
+function buildHome() {
+  const grid = document.getElementById('exam-grid');
+  grid.innerHTML = '';
+  exams.forEach((exam, i) => {
+    const card = document.createElement('div');
+    card.className = 'exam-card';
+    card.onclick = () => startExam(i);
+    card.innerHTML = `
+      <div class="exam-num">0${i+1}</div>
+      <div class="exam-title">${exam.title} – ${exam.titleJP}</div>
+      <div class="exam-meta">
+        <span class="exam-tag accent">📚 ${exam.topic}</span>
+        <span class="exam-tag">20 câu</span>
+        <span class="exam-tag">40 phút</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// =============================================
+// START EXAM
+// =============================================
+function startExam(examIndex) {
+  currentExam = exams[examIndex];
+  currentQ = 0;
+  answers = new Array(currentExam.questions.length).fill(null);
+  secondsLeft = 2400;
+  examStartTime = Date.now();
+
+  document.getElementById('header-exam-label').textContent = `${currentExam.title} – ${currentExam.titleJP}`;
+
+  showScreen('quiz-screen');
+  startTimer();
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// =============================================
+// TIMER
+// =============================================
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerDisplay();
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timeout-done').textContent = answers.filter(a => a !== null).length;
+      document.getElementById('timeout-overlay').classList.add('show');
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  const el = document.getElementById('timer-display');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = secondsLeft <= 300 ? 'urgent' : '';
+}
+
+function stopTimer() { clearInterval(timerInterval); }
+
+// =============================================
+// RENDER QUESTION
+// =============================================
+function renderQuestion() {
+  const q = currentExam.questions[currentQ];
+  const total = currentExam.questions.length;
+
+  // Progress
+  document.getElementById('progress-fill').style.width = `${(currentQ / total) * 100}%`;
+  document.getElementById('score-counter').textContent = `${currentQ + 1} / ${total}`;
+
+  // Question header
+  document.getElementById('q-num-badge').textContent = q.num;
+  document.getElementById('q-jp').textContent = q.jp;
+  document.getElementById('q-furigana').textContent = q.furigana;
+
+  // Image
+  const imgEl = document.getElementById('q-image');
+  if (q.image) {
+    imgEl.src = q.image;
+    imgEl.classList.remove('hidden');
+  } else {
+    imgEl.classList.add('hidden');
+  }
+
+  // Choices
+  const letters = ['１', '２', '３', '４'];
+  const section = document.getElementById('choices-section');
+  section.innerHTML = '';
+  q.choices.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.setAttribute('data-index', i);
+    btn.innerHTML = `
+      <div class="choice-letter">${letters[i]}</div>
+      <div class="choice-content">
+        <div class="choice-jp">${ch.jp}</div>
+        <div class="choice-furigana">${ch.furigana}</div>
+      </div>
+      <span class="choice-icon" id="icon-${i}"></span>
+    `;
+    btn.onclick = () => selectAnswer(i);
+    section.appendChild(btn);
+  });
+
+  // Reset explanation and next
+  document.getElementById('explanation-box').classList.remove('show');
+  document.getElementById('explanation-box').innerHTML = '';
+  document.getElementById('btn-next-wrap').classList.remove('show');
+
+  // Update next button text
+  const btnText = document.getElementById('btn-next-text');
+  btnText.textContent = currentQ === total - 1 ? 'Xem kết quả' : 'Câu tiếp theo';
+}
+
+// =============================================
+// SELECT ANSWER
+// =============================================
+function selectAnswer(chosen) {
+  const q = currentExam.questions[currentQ];
+  answers[currentQ] = chosen;
+
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = chosen === q.answer;
+
+  btns.forEach((btn, i) => {
+    const icon = btn.querySelector('.choice-icon');
+    if (i === q.answer) {
+      btn.classList.add('correct');
+      icon.textContent = '✓';
+    } else if (i === chosen && !isCorrect) {
+      btn.classList.add('wrong');
+      icon.textContent = '✗';
+    } else {
+      btn.classList.add('dim');
+    }
+  });
+
+  // Show explanation
+  const box = document.getElementById('explanation-box');
+  box.className = `explanation-box show`;
+  box.innerHTML = `
+    <div class="exp-header ${isCorrect ? 'correct-h' : 'wrong-h'}">
+      ${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng!'}
+    </div>
+    <div class="exp-body">
+      <div class="exp-row">
+        <span class="exp-label">📖 Dịch nghĩa</span>
+        <span class="exp-value">${q.translation}</span>
+      </div>
+      <div class="exp-row">
+        <span class="exp-label">✅ Đáp án đúng</span>
+        <span class="exp-value exp-answer">${['１','２','３','４'][q.answer]}. ${q.choices[q.answer].jp}</span>
+      </div>
+      <div class="exp-row">
+        <span class="exp-label">💡 Giải thích</span>
+        <span class="exp-value">${q.explanation}</span>
+      </div>
+      <div class="exp-row">
+        <span class="exp-label">🧠 Mẹo nhớ</span>
+        <span class="exp-value exp-tip">${q.tip}</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-next-wrap').classList.add('show');
+}
+
+// =============================================
+// NEXT QUESTION
+// =============================================
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= currentExam.questions.length) {
+    finishExam();
+  } else {
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+// =============================================
+// FINISH EXAM
+// =============================================
+function finishExam() {
+  stopTimer();
+  document.getElementById('timeout-overlay').classList.remove('show');
+
+  const total = currentExam.questions.length;
+  let correct = 0;
+  const wrongItems = [];
+
+  currentExam.questions.forEach((q, i) => {
+    const userAns = answers[i];
+    if (userAns === q.answer) {
+      correct++;
+    } else {
+      wrongItems.push({ q, userAns, index: i });
+    }
+  });
+
+  const pct = Math.round((correct / total) * 100);
+  const pass = correct >= Math.ceil(total * 0.65);
+  const timeTaken = Math.round((Date.now() - examStartTime) / 1000);
+  const tm = Math.floor(timeTaken / 60);
+  const ts = timeTaken % 60;
+
+  const resultEl = document.getElementById('result-screen');
+  const letters = ['１','２','３','４'];
+
+  let wrongHTML = '';
+  if (wrongItems.length > 0) {
+    wrongItems.forEach((item, wi) => {
+      const userLabel = item.userAns !== null
+        ? `${letters[item.userAns]}. ${item.q.choices[item.userAns].jp}`
+        : '（Chưa trả lời）';
+      wrongHTML += `
+        <div class="review-item">
+          <div class="review-item-header" onclick="toggleReview(this)">
+            <div class="review-item-q">${item.q.num}. ${item.q.jp}</div>
+            <span class="review-chevron">▼</span>
+          </div>
+          <div class="review-item-body">
+            <div class="review-answer-row">
+              <span class="ra-label">Bạn chọn:</span>
+              <span class="ra-val red">${userLabel}</span>
+            </div>
+            <div class="review-answer-row">
+              <span class="ra-label">Đáp án đúng:</span>
+              <span class="ra-val green">${letters[item.q.answer]}. ${item.q.choices[item.q.answer].jp}</span>
+            </div>
+            <div class="review-answer-row">
+              <span class="ra-label">Dịch:</span>
+              <span class="ra-val">${item.q.translation}</span>
+            </div>
+            <div class="review-answer-row">
+              <span class="ra-label">Giải thích:</span>
+              <span class="ra-val">${item.q.explanation}</span>
+            </div>
+            <div class="review-answer-row">
+              <span class="ra-label">Mẹo nhớ:</span>
+              <span class="ra-val" style="color:var(--blue)">${item.q.tip}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  resultEl.innerHTML = `
+    <div class="result-card">
+      <div class="result-header ${pass ? 'pass' : 'fail'}">
+        <div class="result-emoji">${pass ? '🎉' : '📚'}</div>
+        <div class="result-verdict">${pass ? '合格！おめでとう！' : '不合格 – 頑張ろう！'}</div>
+        <div class="result-score-big">${correct} / ${total}</div>
+        <div class="result-score-label">${pct}% chính xác · ${pass ? '✅ ĐỖ' : '❌ TRƯỢT'} · Điểm đỗ ≥ 65%</div>
+      </div>
+      <div class="result-stats">
+        <div class="stat-item">
+          <div class="stat-num green">${correct}</div>
+          <div class="stat-label">Câu đúng ✅</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num red">${total - correct}</div>
+          <div class="stat-label">Câu sai ❌</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num blue">${tm}:${String(ts).padStart(2,'0')}</div>
+          <div class="stat-label">Thời gian ⏱</div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-action primary" onclick="retryExam()">🔄 Làm lại đề này</button>
+        <button class="btn-action secondary" onclick="goHome()">🏠 Chọn đề khác</button>
+      </div>
+      ${wrongItems.length > 0 ? `
+        <div class="review-section">
+          <div class="review-title">📋 Ôn lại ${wrongItems.length} câu sai</div>
+          ${wrongHTML}
+        </div>
+      ` : `<div style="padding:0 28px 28px;text-align:center;color:var(--green);font-weight:700;font-size:16px">🌟 Tuyệt vời! Bạn trả lời đúng tất cả các câu!</div>`}
+    </div>
+  `;
+
+  showScreen('result-screen');
+  window.scrollTo({ top: 0 });
+}
+
+function toggleReview(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+  header.classList.toggle('open');
+}
+
+function retryExam() {
+  const idx = exams.indexOf(currentExam);
+  startExam(idx);
+}
+
+function goHome() {
+  stopTimer();
+  showScreen('home-screen');
+}
+
+// =============================================
+// INIT
+// =============================================
+buildHome();
+</script>
+</body>
+</html>
